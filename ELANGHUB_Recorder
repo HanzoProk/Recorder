@@ -1,5 +1,6 @@
 --==============================================================
 -- 🦅 ELANG HUB RECORDER v2.9.4.1 (AVATAR HEIGHT ADAPTIVE • EDGE-SAFE ROLLBACK)
+-- + CLOUD MAPS (GITHUB AUTO-FETCH: HanzoProk/Recorder)
 --==============================================================
 
 local _env = (type(getgenv) == "function" and getgenv()) or _G
@@ -138,12 +139,10 @@ end
 -- 1. KONFIGURASI ENGINE, AUTO-SAVE CONFIG & STATE
 -- ==========================================
 local CFG = {
-    -- Target sampling rate; actual rate follows Heartbeat/device frame availability.
     SampleRateHz          = 60,
     SampleInterval        = 1 / 60,
     DirectionTurnBoost    = 1.20,
     MergeMaxJoinDistance  = 5.0,
-    -- Preserve every Heartbeat sample; do not drop intermediate turn/jump frames.
     SkipFrameMax          = 0,
     CornerTurnAngleDeg    = 8,
     MoveEps               = 0.14,
@@ -152,14 +151,11 @@ local CFG = {
     SeamEps               = 150,
     AirborneKeep          = true,
 
-    -- Anti-Grip Pinggir Obstacle & Strict 1:1 Velocity Lock
     AntiEdgeGrip          = true,
     VelocityFloorLock     = false,
     MicroStepUpRecord     = true,
-    -- Constant Speed Warp aktif agar tidak ada jeda/berhenti saat playback
     ConstantSpeedWarp     = true,
 
-    -- Climbing 1:1, Same-Spot 5 Studs & Omni-Directional Anti-Hesitation
     SkipClimbing          = false,
     SameSpotSkipEnabled   = false,
     SameSpotRadius        = 5.0,
@@ -167,53 +163,45 @@ local CFG = {
     HesitationWindow      = 1.65,
     HesitationMaxDist     = 5.5,
     StallSkipEnabled      = true,
-    StallSkipMaxSec       = 999.0, -- Wajib skip idle tanpa batas 10 detik
+    StallSkipMaxSec       = 999.0,
     StallSkipRadius       = 1.50,
     StallMinSpeed         = 2.6,
     ClimbIdleGrace        = 0.08,
     ClimbMoveEps          = 0.16,
 
-    -- Mode Akselerasi 1:1 Konsisten & Stabil
     AccelMode             = "Normal (1.0x Exact 1:1)",
     StableTargetSpeed     = 16.0,
     ObstacleStepAssist    = true,
 
-    -- Playback & Tool
     ReplayEngine          = "Relative Surface-Lock",
     AutoEquipTool         = true,
     Loop                  = false,
 
-    -- Rollback (Default: bebas di mana saja, RollGroundOnly opsional ON/OFF)
     RollUnit              = "Points",
     RollRandom            = false,
-    RollMin               = 5, -- minimal mundur 5 frame/point
-    RollMax               = 250, -- legacy config field; tidak dipakai sebagai batas
+    RollMin               = 5,
+    RollMax               = 250,
     RollGroundOnly        = true,
     RollCooldown          = 0.15,
 
-    -- Visual Jalur 3D Neon (Ultra-Lite Budget)
     ShowPath              = true,
     PathColor             = Color3.fromRGB(255, 45, 85),
     PathThickness         = 0.30,
     MaxPathSegs           = 210,
 
-    -- Mode Kamera Playback
     PlaybackMode          = "Normal",
     SmoothCamDist         = 14.5,
     SmoothCamSmooth       = 5,
     CamAllowManualLook    = true,
 
-    -- Floating Dock
     ShowDock              = true,
 
-    -- Utility
     Fullbright            = false,
     AntiLag               = false,
     CustomMove            = false,
     WalkSpeed             = 16,
     JumpPower             = 50,
 
-    -- Misc
     HDMode                = false,
     Mode4K                = false,
     SkyboxName            = "Default (Original Map)",
@@ -343,11 +331,10 @@ function ConfigSys.load()
 end
 
 ConfigSys.load()
--- Keep rollback settings usable across older saved configs.
 CFG.RollUnit = "Points"
 CFG.RollRandom = false
 CFG.RollMin = 5
-CFG.RollMax = 250 -- legacy field retained only for config compatibility; no max is enforced
+CFG.RollMax = 250
 CFG.RollGroundOnly = true
 
 local VALID_SAMPLE_RATES = { [30] = true, [60] = true, [120] = true }
@@ -409,7 +396,7 @@ local State = {
     dockConns = {},
     destroyed = false,
     pendingMergeName = "",
-    rollbackBoundaryT = nil, -- timestamp tepat sebelum respawn/checkpoint teleport
+    rollbackBoundaryT = nil,
 }
 
 local ReplayState = {
@@ -665,7 +652,6 @@ local function hum()
     return CharCache.hum
 end
 
--- Menghitung tinggi kaki aktual avatar saat ini (R6, R15, Scaled/Kecil/Tinggi)
 local function getAvatarRootHeightAboveGround()
     local h, m = hrp(), hum()
     if h and m then
@@ -869,11 +855,8 @@ local function cloneSingleFrame(f)
         isAir = isAir,
         isClimb = isClimb,
         hSpeed = hSpd,
-        -- Captured from Humanoid.FloorMaterial at record time. This represents
-        -- actual humanoid footing, including invisible/collision-only surfaces.
         grounded = f.grounded,
         floorMaterial = f.floorMaterial,
-        -- Root-to-floor offset captured with the recording avatar.
         rootFloorOffset = f.rootFloorOffset
     }
 end
@@ -1163,8 +1146,6 @@ local function pruneAndStitchStalls(sourceFrames, maxStallSec, radiusStuds)
             local d = (cur.cf.Position - prev.cf.Position).Magnitude
             local stepDt
 
-            -- Airborne timing must remain tied to the recorded timestamps.
-            -- Include both transition edges so takeoff and landing are not retimed.
             if prev.isAir or cur.isAir
                 or isNearAirborneTransition(stitched, k - 1, AIRBORNE_TURN_GUARD_SEC)
                 or isNearAirborneTransition(stitched, k, AIRBORNE_TURN_GUARD_SEC) then
@@ -1635,8 +1616,6 @@ local function ensureAnimateActive()
     end
 end
 
--- Record the current Avatar's locomotion playback multiplier only.
--- AnimationId is deliberately never stored; playback keeps the current Avatar's Animate set.
 local function getRecordedLocomotionAnimSpeed(m, state, flatSpeed)
     if not m or flatSpeed < 1.2 then return nil end
     if state ~= Enum.HumanoidStateType.Running
@@ -1703,14 +1682,10 @@ local function syncAvatarLocomotionAnim(m, f, flatMove, actualFlatSpeed, allowCl
         end
     end
 
-    -- Sinkronkan multiplier locomotion yang direkam, tanpa mengunci AnimationId.
-    -- Jump/Fall/Climb/Swim dibiarkan sepenuhnya memakai kecepatan native Avatar.
     if not f.isAir and not allowClimb and flatMove.Magnitude > 0.8 then
         local an = CharCache.animator or m:FindFirstChildOfClass("Animator")
         if an then
             CharCache.animator = an
-            -- Route lama yang belum menyimpan animSpeed dibiarkan memakai
-            -- kecepatan native Animate; jangan dipaksa ke multiplier default.
             if type(f.animSpeed) == "number" then
                 local targetAnimSpeed = math.clamp(f.animSpeed, 0.1, 4.0)
 
@@ -1946,7 +1921,6 @@ local function setReplayPhysics(active, initialFrame)
         unsitCharacter()
         applyClimbingStateRule(m, true, true)
         if h then h.Anchored = false end
-        -- Animasi bawaan avatar selalu aktif di semua engine
         ensureAnimateActive()
         local engine = CFG.ReplayEngine
         if m then
@@ -2026,8 +2000,6 @@ local function getGroundSupportInfo(framePos)
     local castDown = math.max(24, expectedRootFloor + 14)
     local radius = math.clamp((root and root.Size and root.Size.X or 2) * 0.30, 0.22, 0.72)
 
-    -- Probe center and the surrounding footprint. A center hit by itself is
-    -- not enough: it can be a tiny ledge contact at the edge of an obstacle.
     local offsets = {
         Vector3.zero,
         Vector3.new(radius, 0, 0), Vector3.new(-radius, 0, 0),
@@ -2075,7 +2047,6 @@ local function getGroundSupportInfo(framePos)
                 break
             end
 
-            -- Skip non-walkable geometry and continue looking for a floor below.
             if instance then
                 excluded[#excluded + 1] = instance
                 params.FilterDescendantsInstances = excluded
@@ -2092,9 +2063,6 @@ local function getGroundSupportInfo(framePos)
         end
     end
 
-    -- Require the center plus at least two neighboring probes on the same
-    -- collision surface. This rejects single-point edge catches while still
-    -- allowing invisible parts and collision geometry wider than the visuals.
     local safeFootprint = centerPart ~= nil
         and dominantPart == centerPart
         and dominantCount >= 3
@@ -2629,8 +2597,6 @@ local function buildPlaybackFrames(rawSource)
         local targetWS = math.max(prev.ws or 16, cur.ws or 16, 16)
         local stepDt
 
-        -- ConstantSpeedWarp is for grounded travel only.
-        -- Preserve recorded timing through takeoff, flight, and landing.
         if prev.isAir or cur.isAir then
             stepDt = rawDt
         elseif CFG.ConstantSpeedWarp then
@@ -2679,8 +2645,6 @@ local function serialize(frames)
             vx = r3(f.vel.X), vy = r3(f.vel.Y), vz = r3(f.vel.Z),
             s = f.state, ws = f.ws and r3(f.ws) or nil,
             animSpeed = f.animSpeed and r3(f.animSpeed) or nil,
-            -- Persist physical footing so invisible/collision-only platforms
-            -- remain valid rollback targets after saving and loading a route.
             grounded = f.grounded,
             floorMaterial = f.floorMaterial,
             rootFloorOffset = f.rootFloorOffset and r3(f.rootFloorOffset) or nil
@@ -3064,6 +3028,100 @@ local function deleteEntry(e)
     end
 end
 
+-- ==========================================
+-- 8B. CLOUD MAPS (GITHUB AUTO-FETCH: HanzoProk/Recorder)
+-- ==========================================
+local CLOUD_BASE_RAW = "https://raw.githubusercontent.com/HanzoProk/Recorder/main/"
+local CloudCache = {}
+local SelectedCloudLabel = nil
+
+local function fetchCloudMapList()
+    table.clear(CloudCache)
+    local ok, response = pcall(function()
+        return game:HttpGet(CLOUD_BASE_RAW .. "index.json?t=" .. tostring(os.time()))
+    end)
+    if not ok or not response then
+        warn("[ELANG HUB] Gagal mengambil index.json:", response)
+        return {}
+    end
+
+    local okDec, maps = pcall(HttpService.JSONDecode, HttpService, response)
+    if not okDec or type(maps) ~= "table" then
+        warn("[ELANG HUB] Format index.json tidak valid")
+        return {}
+    end
+
+    local out = {}
+    for _, item in ipairs(maps) do
+        if type(item) == "table" and item.name and item.file then
+            local label = tostring(item.name)
+            CloudCache[label] = item
+            out[#out + 1] = label
+        end
+    end
+    return out
+end
+
+local function loadCloudMapByLabel(label)
+    local entry = label and CloudCache[label]
+    if not entry then
+        notify("Pilih Map Cloud", "Pilih salah satu map dari dropdown Cloud terlebih dahulu.", "alert-circle")
+        return false
+    end
+
+    notify("Mengunduh Map...", "Sedang mengambil " .. tostring(entry.name) .. " dari GitHub...", "download-cloud")
+
+    local encodedPath = HttpService:UrlEncode(entry.file):gsub("%%2F", "/")
+    local url = CLOUD_BASE_RAW .. encodedPath
+
+    local ok, response = pcall(function()
+        return game:HttpGet(url)
+    end)
+    if not ok or not response then
+        notify("Gagal Download", "Tidak bisa mengunduh file JSON dari GitHub.", "x-circle")
+        return false
+    end
+
+    local okDec, d = pcall(HttpService.JSONDecode, HttpService, response)
+    if not okDec or type(d) ~= "table" or type(d.frames) ~= "table" or #d.frames < 2 then
+        notify("Format Salah", "Isi JSON map tidak valid atau terlalu pendek.", "x-circle")
+        return false
+    end
+
+    if State.recording then Core.stopRecording() end
+    if State.playing then Core.stopPlayback() end
+
+    local rawCurveFrames
+    if type(d.rawFrames) == "table" and #d.rawFrames >= 2 then
+        rawCurveFrames = deserializeAsync(d.rawFrames, false)
+    else
+        rawCurveFrames = deserializeAsync(d.frames, false)
+    end
+
+    local playbackFrames = buildPlaybackFrames(rawCurveFrames)
+    invalidateVisualCache()
+    State.frames = playbackFrames
+    State.rawFrames = rawCurveFrames
+    State.name = d.name or entry.name
+    State.duration = (#playbackFrames > 0) and playbackFrames[#playbackFrames].t or (d.duration or 0)
+    State.playT = 0
+    State.lastInterpIdx = 1
+    State.isMerged = (d.isMerged == true)
+    State.isSaved = false
+    State.savePersistent = false
+    State.recordedToolName = d.toolName
+    State.mergedNames = { [State.name] = true }
+    State.mergeJoints = (d.mergeJointMode == "raw" and type(d.mergeJoints) == "table") and d.mergeJoints or {}
+    Rec.totalStuds = computeTotalStuds(State.rawFrames)
+
+    Core.updateToolStatusUI()
+    Core.updateSaveNameUI()
+    PathSys.draw(getVisualFrames())
+    Core.updateFloating()
+    notify("Cloud Map Dimuat!", string.format("%s (%d titik • %.1fs)", State.name, #State.frames, State.duration), "check-circle")
+    return true
+end
+
 local function normalizeSelectedLabels(sel)
     local out = {}
     if type(sel) == "string" and sel ~= "" then
@@ -3146,8 +3204,6 @@ local function getNumberedRouteIndex(name)
 end
 
 local function orderMergeRoutes(routes)
-    -- Smart Merge must preserve the recording direction. Route_N is the
-    -- authoritative sequence; never infer direction from spatial proximity.
     table.sort(routes, function(a, b)
         local ai = tonumber(a.routeIndex) or math.huge
         local bi = tonumber(b.routeIndex) or math.huge
@@ -3155,7 +3211,6 @@ local function orderMergeRoutes(routes)
     end)
 
     for _, route in ipairs(routes) do
-        -- Always keep the original forward direction of every recording.
         orientMergeRoute(route, false)
     end
     return routes, 0
@@ -3351,7 +3406,6 @@ function Core.mergeSelectedRoutes()
 
                 appendMergeBridge(combinedRawFrames, prevRaw, nextRaw, rawBaseT, rawBridgeDt, stepOffset)
 
-                -- Mark the end of the generated seam, then remap joints in the appended route.
                 local rawJointIdx = #combinedRawFrames
                 combinedJoints[#combinedJoints + 1] = rawJointIdx
                 for _, localJoint in ipairs(route.joints or {}) do
@@ -3511,7 +3565,6 @@ function Core.renameMergedRoute(newNameRaw)
     return true
 end
 
--- Zero-GC Reusable Interp Result Table
 local InterpOut = {
     t = 0, cf = CFrame.new(), camYaw = nil, camPitch = nil, camDist = nil, camSide = 0,
     vel = Vector3.zero, state = "Enum.HumanoidStateType.Running",
@@ -3521,8 +3574,6 @@ local InterpOut = {
 
 local function interp(t)
     local function adjustedEndpoint(frame)
-        -- Rebase recorded root height to the currently equipped avatar. This
-        -- keeps the recorded foot/ground plane stable when avatar scale changes.
         local recordedOffset = frame.rootFloorOffset
         local currentOffset = getAvatarRootHeightAboveGround()
         local delta = (type(recordedOffset) == "number") and (currentOffset - recordedOffset) or 0
@@ -3595,7 +3646,6 @@ local function interp(t)
         local turnDot = math.clamp(lookA.Unit:Dot(lookB.Unit), -1, 1)
         local turnAngle = math.deg(math.acos(turnDot))
         if turnAngle >= 150 then
-            -- Reversal recorded as an abrupt about-face: do not interpolate a slow arc.
             rotAlpha = (al < 0.5) and 0 or 1
         elseif turnAngle >= (CFG.CornerTurnAngleDeg or 8) then
             rotAlpha = math.clamp(al * (CFG.DirectionTurnBoost or 1.20), 0, 1)
@@ -3807,9 +3857,6 @@ local function captureFrame()
     local cf = h.CFrame
     local st = m:GetState()
 
-    -- A sudden root displacement is treated as a checkpoint/teleport boundary,
-    -- not as ordinary recorded travel. Keep the last pre-teleport timestamp so
-    -- rollback can return to the solid frame immediately before the jump.
     if Rec.lastRawCF then
         local jumpDistance = (cf.Position - Rec.lastRawCF.Position).Magnitude
         local liveSpeed = h.AssemblyLinearVelocity.Magnitude
@@ -3829,7 +3876,6 @@ local function captureFrame()
             m:ChangeState(Enum.HumanoidStateType.Running)
             st = Enum.HumanoidStateType.Running
         else
-            -- Climbing is its own movement state; never convert it to Running due to a small step.
             Rec.lastClimbSpotPos = cf.Position
         end
     end
@@ -3883,7 +3929,6 @@ local function captureFrame()
     Rec.lastIsAir = curIsAir
     Rec.lastIsClimb = isClimb
 
-    -- Wajib Skip Idle (tanpa batas waktu 10 detik)
     if not isAir and not curIsAir then
         local dispFromLast = (cf.Position - Rec.lastKeptCF.Position).Magnitude
         local totalSpd3D = vel.Magnitude
@@ -3892,7 +3937,6 @@ local function captureFrame()
             Rec.lastIdleCF = cf
             return
         end
-
     end
 
     local rawDisp = Rec.lastRawCF and (cf.Position - Rec.lastRawCF.Position).Magnitude or 1.0
@@ -3910,15 +3954,12 @@ local function captureFrame()
         Rec.lastMoveDir = newDir
     end
 
-    -- Rate-limit ordinary samples to the configured target (default 60 Hz).
-    -- State transitions and sharp turns bypass the gate so important events stay intact.
     local isStateTransition = stateChanged or (Rec.lastState ~= st) or sharpTurn or Rec.latchedEvent
     local targetInterval = 1 / (VALID_SAMPLE_RATES[CFG.SampleRateHz] and CFG.SampleRateHz or 60)
     if not isStateTransition and Rec.sampleAccum < targetInterval then
         return
     end
 
-    -- Skip Frame Max 2 Frame (kecuali terjadi transisi state / belok tajam)
     local maxSkip = math.clamp(CFG.SkipFrameMax or 2, 0, 2)
     if not isStateTransition and Rec.frameCounter < maxSkip then
         Rec.frameCounter += 1
@@ -4084,18 +4125,11 @@ function Core.rollback()
     local f = (not State.recording and State.rawFrames and #State.rawFrames >= 2)
         and State.rawFrames or playbackFrames
     local n = #f
-    -- Rollback searches at least 10 recorded frames behind the current end.
-    -- Since a successful rollback truncates the route at its target frame,
-    -- the next press naturally starts from that new boundary and moves farther back.
     local minimumFrames = 10
     if n <= minimumFrames then
         return
     end
 
-    -- Determine the support under the character now. A rollback target must
-    -- either be on another physical part, or be meaningfully farther backward
-    -- on the same part. Merely choosing an older frame at the same ledge is
-    -- not a valid rollback.
     local currentRoot = hrp()
     local currentPos = currentRoot and currentRoot.Position
         or (f[n] and f[n].cf and f[n].cf.Position)
@@ -4115,13 +4149,9 @@ function Core.rollback()
             return true
         end
 
-        -- Same part (or current support could not be identified): require a
-        -- real backward displacement, not a nearby point on the same ledge.
         return behindDistance >= 2.0
     end
 
-    -- A respawn/checkpoint teleport is a discontinuity. Prefer a safe frame
-    -- before that boundary, but never accept the same ledge at the same spot.
     local boundaryIdx = nil
     if type(State.rollbackBoundaryT) == "number" then
         for i = n - minimumFrames, 1, -1 do
@@ -4133,8 +4163,6 @@ function Core.rollback()
         end
     end
 
-    -- Points mode: no maximum range. Continue searching farther backward
-    -- until a genuinely safe, distinct-part/backward target is found.
     local idx = boundaryIdx
     if not idx then
         for i = n - minimumFrames, 1, -1 do
@@ -4147,8 +4175,6 @@ function Core.rollback()
 
     if not idx then return end
 
-    -- Map raw target to playback by timestamp (not nearest spatial position),
-    -- because the same place can appear multiple times along a route.
     if f ~= playbackFrames then
         local targetTime = f[idx].t or 0
         local bestIdx, bestTimeError = nil, math.huge
@@ -4162,8 +4188,6 @@ function Core.rollback()
             return
         end
 
-        -- Timestamp mapping can land on a neighboring playback sample. Recheck
-        -- the mapped frame's footprint and same-part/backward rule before use.
         if not isSafeRollbackCandidate(playbackFrames[bestIdx]) then
             local fallbackIdx = nil
             local searchFrom = math.min(bestIdx - 1, #playbackFrames - minimumFrames)
@@ -4229,13 +4253,10 @@ function Core.rollback()
     local targetFrame = f[#f]
     local targetCF = targetFrame.cf
     local finalPos = targetCF.Position
-    -- Rebase the recorded root height to the currently equipped avatar so a
-    -- taller/shorter avatar keeps the same foot contact instead of floating.
     if targetFrame and type(targetFrame.rootFloorOffset) == "number" then
         local currentOffset = getAvatarRootHeightAboveGround()
         finalPos = finalPos + Vector3.new(0, currentOffset - targetFrame.rootFloorOffset, 0)
     end
-    -- Legacy frames without footing metadata use a fresh raycast correction.
     if targetFrame and targetFrame.grounded == nil and type(targetFrame.rootFloorOffset) ~= "number" then
         local rootHeight = getAvatarRootHeightAboveGround()
         local groundHit = rayDown(finalPos + Vector3.new(0, 3, 0), 30.0)
@@ -4263,8 +4284,8 @@ function Core.rollback()
     Rec.lastRaw = os.clock()
     Rec.lastSavedT = lastT
     Core.updateFloating()
-    -- Rollback feedback intentionally silent to avoid stacked pop-ups.
 end
+
 -- ==========================================
 -- 11. CAMERA MODES (NORMAL • SMOOTH FOLLOW • SESUAI RECORDAN • CINEMATIC)
 -- ==========================================
@@ -5012,7 +5033,6 @@ local function beginReplay(idx)
         local curF = interp(State.playT)
         if not curF then return end
 
-        -- Tanpa clamping yang menyebabkan slow-motion saat frame drop
         local effectiveDt = math.max(rawDt, 1 / 240)
         lastRenderTick = os.clock()
 
@@ -5035,9 +5055,6 @@ local function beginReplay(idx)
         if State.playT >= State.duration then
             State.playT = State.duration
             if State.loop then
-                -- Loop boundary: teleport directly to the first recorded frame.
-                -- Do not use walkToNearest here; it caused a slow walk-back
-                -- (and could restart from an intermediate point) between loops.
                 State.playT = 0
                 State.lastInterpIdx = 1
                 local firstF = State.frames[1]
@@ -5053,9 +5070,6 @@ local function beginReplay(idx)
                 ReplayState.lastStateEnum = nil
                 ReplayState.lastJumpTick = 0
 
-                -- Apply the start transform for every replay engine, not only
-                -- the physics-constraint engine, so the next Heartbeat begins
-                -- from the actual route start.
                 hh.AssemblyLinearVelocity = Vector3.zero
                 hh.AssemblyAngularVelocity = Vector3.zero
                 hh.CFrame = firstF.cf
@@ -5099,7 +5113,6 @@ local function beginReplay(idx)
         local flatMove = Vector3.new(f.vel.X, 0, f.vel.Z)
         local flatSpd = flatMove.Magnitude
 
-        -- ENGINE 1: Direct CFrame
         if engine == "1. Direct CFrame (RenderStepped 100%)" then
             mm.PlatformStand = false
             mm.AutoRotate = false
@@ -5111,7 +5124,6 @@ local function beginReplay(idx)
             syncAvatarLocomotionAnim(mm, f, flatMove, math.max(flatSpd, recordedWS), allowClimb, stateStr)
             ReplayState.wasAir = f.isAir == true
 
-        -- ENGINE 3: Hybrid (Velocity Pos + CFrame Rot)
         elseif engine == "3. Hybrid (Velocity Pos + CFrame Rot)" then
             mm.PlatformStand = false
             mm.AutoRotate = false
@@ -5137,7 +5149,6 @@ local function beginReplay(idx)
             ReplayState.lastPos = targetPos
             ReplayState.wasAir = f.isAir == true
 
-        -- ENGINE 1:1 EXACT: RenderStepped is the sole CFrame writer; Heartbeat handles timing/animation only.
         elseif engine == "1:1 Exact Replay (Presisi)" then
             mm.PlatformStand = false
             mm.AutoRotate = false
@@ -5150,7 +5161,6 @@ local function beginReplay(idx)
             ReplayState.lastPos = exactCF.Position
             ReplayState.wasAir = f.isAir == true
 
-        -- ENGINE RELATIVE SURFACE-LOCK: preserve the known-good heartbeat/physics-follow behavior.
         elseif engine == "Relative Surface-Lock" then
             local exactPos = exactCF.Position
             local prevPos = ReplayState.lastPos or hh.Position
@@ -5176,7 +5186,6 @@ local function beginReplay(idx)
             hh.AssemblyLinearVelocity = rawStepVel
             hh.CFrame = exactCF
 
-        -- ENGINE 2: Physics Constraint (AlignPosition + Rigid Align 100%)
         elseif isPhysicsConstraintEngine(engine) then
             local isRigidMode = (engine == "2. Physics Constraint (Rigid Align 100%)")
             if not (ReplayState.alignPosition and ReplayState.alignPosition.Parent) then
@@ -5202,7 +5211,6 @@ local function beginReplay(idx)
             syncAvatarLocomotionAnim(mm, f, flatMove, math.max(flatSpd, recordedWS), allowClimb, stateStr)
             ReplayState.wasAir = f.isAir == true
 
-        -- ENGINE Velocity PD Controller
         elseif engine == "Velocity PD Controller (Anti-Cheat)" then
             mm.PlatformStand = false
             mm.AutoRotate = true
@@ -5246,7 +5254,6 @@ local function beginReplay(idx)
             ReplayState.overwroteWalkSpeed = true
             syncAvatarLocomotionAnim(mm, f, flatErr, math.max(desiredXZ.Magnitude, recordedWS), allowClimb, stateStr)
 
-        -- ENGINE TweenService Micro-Step
         elseif engine == "TweenService Micro-Step" then
             mm.PlatformStand = false
             mm.AutoRotate = false
@@ -5276,7 +5283,6 @@ local function beginReplay(idx)
             syncAvatarLocomotionAnim(mm, f, flatMove, recordedWS, allowClimb, stateStr)
             ReplayState.wasAir = f.isAir == true
 
-        -- ENGINE Natural Humanoid
         else
             mm.PlatformStand = false
             mm.AutoRotate = true
@@ -5535,7 +5541,6 @@ DockStroke.Color = Color3.fromRGB(62, 68, 86)
 DockStroke.Thickness = 1.2
 DockStroke.Parent = DockFrame
 
--- Fixed Drag Binder (Zero Memory Leak — single InputEnded connection)
 local function bindDrag(targetFrame, handle)
     local dragging = false
     local dragInput, dragStart, startPos
@@ -5586,7 +5591,6 @@ DragGrip.AutoButtonColor = false
 DragGrip.Parent = DockFrame
 bindDrag(DockFrame, DragGrip)
 
--- Speedometer & Telemetry Box
 local SpeedBox = Instance.new("TextButton")
 SpeedBox.Name = "SpeedometerBox"
 SpeedBox.Size = UDim2.new(1, -16, 0, 40)
@@ -5684,7 +5688,6 @@ local BtnPause, LblPauseTitle, LblPauseSub    = makeSquareDockBtn("PauseBtn",  9
 local BtnResume, LblResumeTitle, LblResumeSub = makeSquareDockBtn("ResumeBtn", 8, 110, 76, 36, Color3.fromRGB(24, 118, 175), "RES (H)",  "Dekat")
 local BtnUi, LblUiTitle, LblUiSub             = makeSquareDockBtn("UiBtn",    92, 110, 76, 36, Color3.fromRGB(48, 52, 68),   "UI",       "On")
 
--- Bottom Row Record Button in Square Dock
 local BtnRec = Instance.new("TextButton")
 BtnRec.Name = "RecBtn"
 BtnRec.Size = UDim2.new(1, -16, 0, 20)
@@ -5704,8 +5707,6 @@ RecRingStroke.Color = Color3.fromRGB(255, 120, 140)
 RecRingStroke.Thickness = 1.0
 RecRingStroke.Parent = BtnRec
 
--- Tombol rollback mobile: kecil, menempel di sisi kanan bulatan record.
--- Parent ke DockFrame agar ikut berpindah saat dock digeser.
 local BtnMobileRollback = Instance.new("TextButton")
 BtnMobileRollback.Name = "MobileRollbackBtn"
 BtnMobileRollback.Size = UDim2.fromOffset(30, 30)
@@ -5749,7 +5750,6 @@ local function setDockRecordingLayout(recording)
     dockRecordingLayout = recording
 
     if recording then
-        -- Bulat kecil TRANSPARAN di pojok kiri atas (Speedometer, Studs, Points)
         DockFrame.Size = UDim2.fromOffset(88, 88)
         DockFrame.Position = UDim2.new(0, 14, 0, 14)
         DockFrame.BackgroundColor3 = Color3.fromRGB(14, 16, 22)
@@ -5780,7 +5780,6 @@ local function setDockRecordingLayout(recording)
         TelemetryLbl.TextWrapped = true
         TelemetryLbl.TextXAlignment = Enum.TextXAlignment.Center
     else
-        -- Kotak Persegi di pojok kiri atas
         DockFrame.Size = UDim2.fromOffset(176, 176)
         DockFrame.Position = UDim2.new(0, 14, 0, 14)
         DockFrame.BackgroundColor3 = Color3.fromRGB(14, 16, 22)
@@ -5821,9 +5820,6 @@ function Core.updateDockTimerOnly()
         liveSpd = math.sqrt(v.X * v.X + v.Z * v.Z)
     end
 
-    -- Saat playback, HUD memakai kecepatan horizontal dari frame rekaman
-    -- pada timestamp playback saat ini, bukan velocity fisika hasil koreksi engine.
-    -- Saat recording/idle/approach, tetap tampilkan kecepatan aktual karakter.
     local displaySpd = liveSpd
     if State.playing and not State.approaching and #State.frames > 0 then
         local recordedFrame = interp(math.clamp(State.playT or 0, 0, State.duration or 0))
@@ -6281,82 +6277,119 @@ TabPlay:Button({
             Core.updateSaveNameUI()
             PathSys.draw(getVisualFrames())
             Core.updateFloating()
-            notify("Route Dimuat", string.format("%s (%d titik • %.1fs)", State.name, #State.frames, State.duration), "folder-open")
+            notify("Route Dimuat", string.format("%s (%d titik • %.1fs)", loaded.name, #State.frames, State.duration), "folder-open")
         else
-            notify("Gagal Memuat", "File route rusak atau tidak sesuai dengan map ini.", "x-circle")
+            notify("Gagal Load", "File route rusak atau tidak sesuai map ini.", "x-circle")
         end
     end
 })
 
 TabPlay:Button({
-    Title = "Simpan Manual (Save Route)",
-    Desc = "Menyimpan ulang route aktif ke penyimpanan permanen",
+    Title = "Refresh Daftar Route",
+    Desc = "Memindai ulang folder route untuk PlaceId saat ini",
     Callback = function()
-        if #State.frames < 2 then
-            notify("Gagal Save", "Belum ada data rekaman yang valid.", "alert-circle")
-            return
-        end
-        local ok, err, persistent = saveRoute(State.name, State.frames)
-        if ok then
-            State.isSaved = true
-            State.savePersistent = persistent == true
-            Core.updateSaveNameUI()
-            Core.refreshRouteDropdown()
-            notify("Route Tersimpan", State.name .. " berhasil disimpan.", "save")
-        else
-            notify("Gagal Save", tostring(err), "x-circle")
-        end
+        Core.refreshRouteDropdown()
+        notify("Daftar Diperbarui", "Daftar route berhasil disinkronkan.", "refresh-cw")
     end
 })
 
 TabPlay:Button({
     Title = "Smart Merge Route Terpilih",
-    Desc = "Menggabungkan & mengurutkan otomatis beberapa route yang dicentang",
+    Desc = "Menggabungkan Route_1, Route_2, dan seterusnya dengan sambungan yang saling dekat",
     Callback = function() Core.mergeSelectedRoutes() end
 })
 
 UI.MergeRenameInput = TabPlay:Input({
-    Title = "Nama Baru Hasil Merge",
-    Desc = "Khusus mengubah nama route bertanda [MERGE]",
-    Placeholder = "Contoh: Summit_Full_Route",
-    Callback = function(txt) State.pendingMergeName = txt end
+    Title = "Rename Hasil Merge ([MERGE])",
+    Desc = "Ketik nama baru lalu klik tombol Rename di bawahnya",
+    Value = "",
+    Placeholder = "Contoh: Summit Speedrun v1",
+    Callback = function(txt)
+        State.pendingMergeName = txt
+    end
 })
 
 TabPlay:Button({
-    Title = "Terapkan Nama Merge",
-    Desc = "Menyimpan perubahan nama pada route hasil Merge",
+    Title = "Simpan Nama Baru Merge",
+    Desc = "Khusus mengganti nama route bertanda [MERGE]",
     Callback = function() Core.renameMergedRoute(State.pendingMergeName) end
 })
 
 TabPlay:Button({
     Title = "Hapus Route Terpilih (Delete)",
-    Desc = "Menghapus permanen semua route yang dicentang di dropdown",
+    Desc = "Menghapus permanen route yang dicentang pada dropdown",
     Callback = function()
         local selectedList = normalizeSelectedLabels(State.selectedRoutes)
-        local deleted = 0
+        if #selectedList == 0 then
+            notify("Pilih Route", "Centang route yang ingin dihapus.", "alert-circle")
+            return
+        end
+        local deletedCount = 0
         for _, label in ipairs(selectedList) do
             local entry = RouteCache[label]
             if entry then
                 deleteEntry(entry)
-                deleted += 1
+                deletedCount += 1
             end
         end
-        if deleted > 0 then
-            State.selectedRoutes = {}
-            Core.refreshRouteDropdown()
-            notify("Route Dihapus", string.format("%d route berhasil dihapus permanen.", deleted), "trash-2")
+        State.selectedRoutes = {}
+        Core.refreshRouteDropdown()
+        notify("Route Dihapus", string.format("%d route berhasil dihapus.", deletedCount), "trash-2")
+    end
+})
+
+TabPlay:Section({ Title = "Cloud Maps (GitHub • HanzoProk/Recorder)" })
+
+UI.CloudDropdown = TabPlay:Dropdown({
+    Title = "Daftar Map Cloud (GitHub)",
+    Desc = "Otomatis mengambil daftar dari index.json di GitHub",
+    Values = {"Klik Refresh Daftar Cloud dulu"},
+    Value = "",
+    AllowNone = true,
+    Callback = function(sel)
+        if type(sel) == "table" then
+            SelectedCloudLabel = sel[1]
         else
-            notify("Pilih Route", "Centang minimal 1 route yang ingin dihapus.", "alert-circle")
+            SelectedCloudLabel = sel
         end
     end
 })
 
+TabPlay:Button({
+    Title = "Refresh Daftar Map Cloud",
+    Desc = "Ambil daftar map terbaru dari GitHub (tanpa restart script)",
+    Callback = function()
+        local labels = fetchCloudMapList()
+        if #labels == 0 then
+            labels = {"Belum ada map di GitHub"}
+            notify("Cloud Kosong", "Tidak ada map ditemukan atau gagal koneksi ke GitHub.", "alert-circle")
+        else
+            notify("Cloud Diperbarui", string.format("%d map ditemukan di GitHub.", #labels), "refresh-cw")
+        end
+        pcall(function()
+            if UI.CloudDropdown.Refresh then
+                UI.CloudDropdown:Refresh(labels)
+            elseif UI.CloudDropdown.SetValues then
+                UI.CloudDropdown:SetValues(labels)
+            end
+        end)
+    end
+})
+
+TabPlay:Button({
+    Title = "Download & Load Map Cloud",
+    Desc = "Mengunduh JSON map yang dipilih dan langsung siap di-Play",
+    Callback = function()
+        loadCloudMapByLabel(SelectedCloudLabel)
+    end
+})
+
 -- ---------- TAB 3: VISUAL JALUR 3D & KAMERA ----------
-TabVisual:Section({ Title = "Visual Jalur 3D Neon & Floating Dock" })
+TabVisual:Section({ Title = "Jalur 3D Neon Ultra-Lite" })
 
 TabVisual:Toggle({
-    Title = "Tampilkan Garis Jalur 3D",
-    Desc = "Menampilkan garis panduan neon di lantai sesuai rute",
+    Title = "Tampilkan Jalur 3D Neon",
+    Desc = "Menampilkan garis kurva Centripetal Catmull-Rom 1:1 di lantai",
     Value = CFG.ShowPath,
     Callback = function(v)
         CFG.ShowPath = v
@@ -6370,13 +6403,13 @@ TabVisual:Toggle({
 })
 
 TabVisual:Colorpicker({
-    Title = "Warna Garis Jalur 3D",
-    Desc = "Ubah warna neon jalur di dunia 3D",
+    Title = "Warna Jalur Neon",
+    Desc = "Pilih warna bebas dengan colorpicker",
     Default = CFG.PathColor,
-    Callback = function(...)
-        local col = resolveColor3(...)
-        if col then
-            CFG.PathColor = col
+    Callback = function(col)
+        local resolved = resolveColor3(col)
+        if resolved then
+            CFG.PathColor = resolved
             PathSys.recolor()
             ConfigSys.scheduleSave()
         end
@@ -6384,10 +6417,10 @@ TabVisual:Colorpicker({
 })
 
 TabVisual:Slider({
-    Title = "Ketebalan Garis Jalur",
-    Desc = "Atur diameter silinder neon (0.10 - 0.80)",
+    Title = "Ketebalan Jalur Neon",
+    Desc = "Mengatur diameter tabung neon 3D",
     Step = 0.05,
-    Value = { Min = 0.10, Max = 0.80, Default = CFG.PathThickness },
+    Value = { Min = 0.15, Max = 0.85, Default = CFG.PathThickness },
     Callback = function(v)
         CFG.PathThickness = v
         if CFG.ShowPath and not State.recording then
@@ -6397,18 +6430,7 @@ TabVisual:Slider({
     end
 })
 
-TabVisual:Toggle({
-    Title = "Tampilkan Floating Dock & Speedometer",
-    Desc = "Menampilkan panel mini kontrol cepat di pojok kiri atas",
-    Value = CFG.ShowDock,
-    Callback = function(v)
-        CFG.ShowDock = v
-        DockGui.Enabled = v
-        ConfigSys.scheduleSave()
-    end
-})
-
-TabVisual:Section({ Title = "Mode Kamera Saat Playback" })
+TabVisual:Section({ Title = "Mode Kamera Playback" })
 
 UI.ModeStatusParagraph = TabVisual:Paragraph({
     Title = "Mode Aktif: " .. CFG.PlaybackMode,
@@ -6416,9 +6438,9 @@ UI.ModeStatusParagraph = TabVisual:Paragraph({
 })
 
 TabVisual:Dropdown({
-    Title = "Mode Kamera Playback",
-    Desc = "Pilih perilaku kamera otomatis saat replay berjalan",
-    Values = {"Normal", "Smooth Follow", "Sesuai Recordan", "Cinematic"},
+    Title = "Pilih Mode Kamera",
+    Desc = "Tersedia Normal, Smooth Follow, Sesuai Recordan 1:1, dan Cinematic",
+    Values = { "Normal", "Smooth Follow", "Sesuai Recordan", "Cinematic" },
     Value = CFG.PlaybackMode,
     Callback = function(v)
         CFG.PlaybackMode = v
@@ -6431,10 +6453,10 @@ TabVisual:Dropdown({
 })
 
 TabVisual:Slider({
-    Title = "Jarak Kamera (Zoom Distance)",
-    Desc = "Jarak kamera dari karakter pada mode Follow/Cinematic",
+    Title = "Jarak Kamera (Smooth / Cinematic)",
+    Desc = "Jarak ideal kamera dari karakter",
     Step = 0.5,
-    Value = { Min = 6, Max = 30, Default = CFG.SmoothCamDist },
+    Value = { Min = 6.0, Max = 30.0, Default = CFG.SmoothCamDist },
     Callback = function(v)
         CFG.SmoothCamDist = v
         Core.updateModeStatusUI()
@@ -6443,8 +6465,8 @@ TabVisual:Slider({
 })
 
 TabVisual:Slider({
-    Title = "Kehalusan Kamera (Damping)",
-    Desc = "Semakin tinggi semakin lembut pergerakan kameranya",
+    Title = "Kehalusan Kamera (Smoothing)",
+    Desc = "Semakin tinggi semakin responsif mengikuti arah",
     Step = 1,
     Value = { Min = 1, Max = 10, Default = CFG.SmoothCamSmooth },
     Callback = function(v)
@@ -6455,30 +6477,41 @@ TabVisual:Slider({
 })
 
 TabVisual:Toggle({
-    Title = "Izinkan Geser Kamera Manual",
-    Desc = "Tetap bisa memutar kamera dengan sentuhan/klik kanan saat replay",
+    Title = "Izinkan Putar Kamera Manual",
+    Desc = "Geser layar/klik kanan tetap bekerja sementara saat kamera aktif",
     Value = CFG.CamAllowManualLook,
     Callback = function(v)
         CFG.CamAllowManualLook = v
-        if State.playing and not State.paused then
-            Core.applyPlaybackCameraMode()
+        if CamCtrl.active then
+            bindManualLookOverride()
         end
         ConfigSys.scheduleSave()
     end
 })
 
--- ---------- TAB 4: ROLLBACK & FILTER ----------
-TabRollback:Section({ Title = "Smart Rollback (Keybind: R • Points ≥ 5)" })
+TabVisual:Toggle({
+    Title = "Tampilkan Dock Panel Kiri Atas",
+    Desc = "Speedometer, tombol Play/Pause/Resume/Rec cepat",
+    Value = CFG.ShowDock,
+    Callback = function(v)
+        CFG.ShowDock = v
+        DockGui.Enabled = v
+        ConfigSys.scheduleSave()
+    end
+})
+
+-- ---------- TAB 4: ROLLBACK & ANTI-STALL ----------
+TabRollback:Section({ Title = "Rollback Aman & Pemangkasan Maju-Mundur" })
 
 TabRollback:Button({
-    Title = "Jalankan Rollback Sekarang (R)",
-    Desc = "Cari frame pijakan solid sebelumnya. Minimal 5 points, tanpa batas maksimum.",
+    Title = "Jalankan Rollback Sekarang",
+    Desc = "Mundur ke titik pijakan aman sebelumnya yang terdeteksi",
     Callback = function() Core.rollback() end
 })
 
 TabRollback:Toggle({
-    Title = "Filter Ancang-Ancang & Mondar-Mandir",
-    Desc = "Menghapus gerakan maju-mundur ragu dalam radius 5 studs",
+    Title = "Filter Anti-Ancang-Ancang (Anti-Hesitation)",
+    Desc = "Memangkas gerakan maju-mundur ragu di titik datar sebelum melompat",
     Value = CFG.AntiHesitationEnabled,
     Callback = function(v)
         CFG.AntiHesitationEnabled = v
@@ -6487,12 +6520,23 @@ TabRollback:Toggle({
     end
 })
 
--- ---------- TAB 5: MISC, SKYBOX & GRAPHICS BOOSTER ----------
-TabMisc:Section({ Title = "Optimasi FPS & Visibilitas" })
+TabRollback:Toggle({
+    Title = "Auto-Stitch Stall (Hapus Diam Lama)",
+    Desc = "Menyambung otomatis titik diam agar playback selalu mengalir",
+    Value = CFG.StallSkipEnabled,
+    Callback = function(v)
+        CFG.StallSkipEnabled = v
+        rebuildActivePlaybackRoute()
+        ConfigSys.scheduleSave()
+    end
+})
+
+-- ---------- TAB 5: MISC & BOOSTER ----------
+TabMisc:Section({ Title = "Utility & Booster FPS" })
 
 TabMisc:Toggle({
     Title = "Fullbright (Terang Maksimal)",
-    Desc = "Menghilangkan kabut dan bayangan gelap di seluruh map",
+    Desc = "Menghapus bayangan gelap dan kabut",
     Value = CFG.Fullbright,
     Callback = function(v)
         setFullbright(v)
@@ -6501,8 +6545,8 @@ TabMisc:Toggle({
 })
 
 TabMisc:Toggle({
-    Title = "Ultra Anti-Lag (FPS Booster)",
-    Desc = "Menurunkan efek partikel & tekstur berat untuk FPS maksimal",
+    Title = "Ultra Anti-Lag (Boost FPS)",
+    Desc = "Menurunkan efek partikel & kualitas bayangan agar stabil",
     Value = CFG.AntiLag,
     Callback = function(v)
         applyAntiLag(v)
@@ -6512,7 +6556,7 @@ TabMisc:Toggle({
 
 TabMisc:Toggle({
     Title = "Anti-AFK (Anti Kick 20 Menit)",
-    Desc = "Mencegah terputus dari server saat idle lama",
+    Desc = "Menjaga koneksi tetap aktif saat idle lama",
     Value = CFG.AntiAFK,
     Callback = function(v)
         setAntiAFK(v)
@@ -6520,16 +6564,16 @@ TabMisc:Toggle({
     end
 })
 
-TabMisc:Section({ Title = "Custom Skybox & Graphics Enhancer" })
+TabMisc:Section({ Title = "Custom Skybox & Grafik HD / 4K" })
 
 UI.MiscSkyParagraph = TabMisc:Paragraph({
     Title = "Skybox Aktif: " .. CFG.SkyboxName,
-    Desc = "Menggunakan Skybox bawaan map",
+    Desc = "Pilih preset langit di dropdown bawah",
 })
 
 TabMisc:Dropdown({
-    Title = "Pilih Tema Skybox",
-    Desc = "Mengganti tampilan langit secara instan",
+    Title = "Pilih Preset Skybox",
+    Desc = "10 tema langit realistis & estetik",
     Values = SkyboxNames,
     Value = CFG.SkyboxName,
     Callback = function(v)
@@ -6539,32 +6583,32 @@ TabMisc:Dropdown({
 })
 
 TabMisc:Toggle({
-    Title = "HD Graphics Mode (ShadowMap)",
-    Desc = "Meningkatkan pencahayaan, saturasi, dan bayangan halus",
+    Title = "HD Mode (ShadowMap & Bloom)",
+    Desc = "Meningkatkan kejernihan warna dan pencahayaan",
     Value = CFG.HDMode,
     Callback = function(v)
-        if v and CFG.Mode4K then CFG.Mode4K = false end
+        if v and CFG.Mode4K then set4KMode(false) end
         setHDMode(v)
         ConfigSys.scheduleSave()
     end
 })
 
 TabMisc:Toggle({
-    Title = "4K Ultra Graphics (Future Lighting)",
-    Desc = "Kualitas visual tertinggi dengan SunRays, Bloom & Atmosphere",
+    Title = "4K Mode (Future Lighting + DoF)",
+    Desc = "Kualitas sinematik maksimal (berat untuk device low-end)",
     Value = CFG.Mode4K,
     Callback = function(v)
-        if v and CFG.HDMode then CFG.HDMode = false end
+        if v and CFG.HDMode then setHDMode(false) end
         set4KMode(v)
         ConfigSys.scheduleSave()
     end
 })
 
-TabMisc:Section({ Title = "Custom WalkSpeed & JumpPower Manual" })
+TabMisc:Section({ Title = "Custom WalkSpeed & JumpPower" })
 
 TabMisc:Toggle({
     Title = "Aktifkan Custom Movement",
-    Desc = "Menimpa kecepatan jalan & lompat karakter secara manual",
+    Desc = "Menimpa WalkSpeed & JumpPower saat playback maupun bebas",
     Value = CFG.CustomMove,
     Callback = function(v)
         CFG.CustomMove = v
@@ -6584,72 +6628,40 @@ TabMisc:Toggle({
 })
 
 TabMisc:Slider({
-    Title = "WalkSpeed Manual",
-    Desc = "Kecepatan jalan standar Roblox adalah 16",
+    Title = "WalkSpeed",
+    Desc = "Kecepatan jalan karakter",
     Step = 1,
-    Value = { Min = 8, Max = 140, Default = CFG.WalkSpeed },
+    Value = { Min = 12, Max = 100, Default = CFG.WalkSpeed },
     Callback = function(v)
         CFG.WalkSpeed = v
-        if CFG.CustomMove and hum() then
-            hum().WalkSpeed = v
-        end
+        local m = hum()
+        if CFG.CustomMove and m then m.WalkSpeed = v end
         ConfigSys.scheduleSave()
     end
 })
 
 TabMisc:Slider({
-    Title = "JumpPower Manual",
-    Desc = "Tinggi lompatan standar Roblox adalah 50",
+    Title = "JumpPower",
+    Desc = "Tinggi lompatan karakter",
     Step = 1,
-    Value = { Min = 20, Max = 200, Default = CFG.JumpPower },
+    Value = { Min = 35, Max = 150, Default = CFG.JumpPower },
     Callback = function(v)
         CFG.JumpPower = v
-        if CFG.CustomMove and hum() then
-            hum().UseJumpPower = true
-            hum().JumpPower = v
+        local m = hum()
+        if CFG.CustomMove and m then
+            m.UseJumpPower = true
+            m.JumpPower = v
         end
         ConfigSys.scheduleSave()
     end
 })
 
 -- ==========================================
--- 16. KEYBINDS (F PLAY/PAUSE • G RECORD • R ROLLBACK • H RESUME) & CLEANUP
+-- 16. KEYBINDS, RESPAWN LISTENER, HUD LOOP & CLEANUP
 -- ==========================================
-trackConn(UserInputService.InputBegan:Connect(function(input, gameProcessed)
-    if gameProcessed then return end
-    local kc = input.KeyCode
-    if kc == Enum.KeyCode.G then
-        if State.recording then
-            Core.stopRecording()
-        else
-            Core.startRecording(false)
-        end
-    elseif kc == Enum.KeyCode.F then
-        Core.togglePlayPause()
-    elseif kc == Enum.KeyCode.H then
-        Core.resumeNearest()
-    elseif kc == Enum.KeyCode.R then
-        Core.rollback()
-    elseif kc == Enum.KeyCode.RightControl then
-        Core.toggleMainWindow()
-    end
-end))
-
 trackConn(LocalPlayer.CharacterAdded:Connect(function(newChar)
     task.wait(0.15)
-    if State.destroyed then return end
     refreshCharCache(newChar)
-    if State.playing then
-        Core.stopPlayback()
-    end
-    if State.recording then
-        -- CharacterAdded fires on death/respawn. Preserve the last recorded
-        -- timestamp as a rollback anchor before stopRecording finalizes frames.
-        if State.rawFrames and #State.rawFrames > 0 then
-            State.rollbackBoundaryT = State.rawFrames[#State.rawFrames].t or Rec.lastSavedT
-        end
-        Core.stopRecording()
-    end
     if CFG.CustomMove then
         local m = hum()
         if m then
@@ -6658,75 +6670,69 @@ trackConn(LocalPlayer.CharacterAdded:Connect(function(newChar)
             m.JumpPower = CFG.JumpPower
         end
     end
+    if State.recording then
+        applyClimbingStateRule(hum(), true, true)
+    elseif State.playing and not State.paused then
+        applyClimbingStateRule(hum(), true, true)
+    end
+end))
+
+trackConn(UserInputService.InputBegan:Connect(function(input, gp)
+    if gp or State.destroyed then return end
+    if input.KeyCode == Enum.KeyCode.G then
+        if State.recording then Core.stopRecording() else Core.startRecording(false) end
+    elseif input.KeyCode == Enum.KeyCode.F then
+        Core.togglePlayPause()
+    elseif input.KeyCode == Enum.KeyCode.H then
+        Core.resumeNearest()
+    elseif input.KeyCode == Enum.KeyCode.RightShift then
+        Core.toggleMainWindow()
+    end
 end))
 
 local hudAccum = 0
 State.hudConn = RunService.Heartbeat:Connect(function(dt)
     if State.destroyed then return end
     hudAccum += dt
-    if hudAccum >= 0.08 then
+    if hudAccum >= 0.12 then
         hudAccum = 0
         Core.updateDockTimerOnly()
     end
 end)
 
--- Restore saved visual/booster states on startup
-if CFG.Fullbright then setFullbright(true) end
-if CFG.AntiLag then applyAntiLag(true) end
-if CFG.AntiAFK then setAntiAFK(true) end
-if CFG.SkyboxName and CFG.SkyboxName ~= "Default (Original Map)" then
-    applySkyboxByName(CFG.SkyboxName)
-end
-if CFG.Mode4K then
-    set4KMode(true)
-elseif CFG.HDMode then
-    setHDMode(true)
-end
-
-Core.updateModeStatusUI()
-Core.ensureFramesLoaded()
-Core.updateFloating()
-
 _env.ElangHubCleanup = function()
     State.destroyed = true
-    State.sessionGen += 1
-    State.approachId += 1
-
-    if State.recording then
-        State.recording = false
-        if State.recConn then State.recConn:Disconnect() end
-    end
-    if State.playing then
-        State.playing = false
-        disconnectPlayLoops()
-    end
-    if State.hudConn then
-        State.hudConn:Disconnect()
-        State.hudConn = nil
-    end
-
-    Core.stopCustomCamera()
-    setReplayPhysics(false)
-    controlsOn()
-    PathSys.destroyAll()
-
+    if State.recording then pcall(Core.stopRecording) end
+    if State.playing then pcall(Core.stopPlayback) end
+    if State.hudConn then State.hudConn:Disconnect(); State.hudConn = nil end
     if fbConn then fbConn:Disconnect(); fbConn = nil end
     if idledConnection then idledConnection:Disconnect(); idledConnection = nil end
-
     for _, c in ipairs(State.conns) do
         if c and c.Connected then c:Disconnect() end
     end
     table.clear(State.conns)
-
     for _, c in ipairs(State.dockConns) do
         if c and c.Connected then c:Disconnect() end
     end
     table.clear(State.dockConns)
-
-    if DockGui then pcall(function() DockGui:Destroy() end) end
+    PathSys.destroyAll()
+    pcall(function() DockGui:Destroy() end)
     pcall(function()
         if Window and Window.Destroy then Window:Destroy() end
     end)
+    controlsOn()
 end
 
-notify("ELANG HUB v2.9.4.1 Avatar Height Adaptive Siap", "F: Play/Pause • G: Record • R: Rollback • H: Resume", "bird")
+if CFG.Fullbright then setFullbright(true) end
+if CFG.AntiLag then applyAntiLag(true) end
+if CFG.AntiAFK then setAntiAFK(true) end
+if CFG.HDMode then setHDMode(true) elseif CFG.Mode4K then set4KMode(true) end
+if CFG.SkyboxName and CFG.SkyboxName ~= "Default (Original Map)" then
+    applySkyboxByName(CFG.SkyboxName)
+end
+
+Core.updateModeStatusUI()
+Core.updateToolStatusUI()
+Core.updateSaveNameUI()
+Core.updateFloating()
+notify("ELANG HUB v2.9.4.1 Siap!", "Fitur Cloud Maps (GitHub) aktif di tab Playback & Merge.", "bird")
