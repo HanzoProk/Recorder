@@ -3,46 +3,555 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ELANG HUB — Cloud Maps</title>
+  <title>ELANG HUB — Cloud Maps & Recorder</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-    body { background: #0e1016; color: #f1f5f9; padding: 24px 16px; }
-    .container { max-width: 960px; margin: 0 auto; }
-    h1 { text-align: center; font-size: 1.8rem; margin-bottom: 6px; color: #38bdf8; }
-    p.subtitle { text-align: center; color: #94a3b8; margin-bottom: 18px; font-size: 0.95rem; }
-    .script-box { background: #161922; border: 1px solid #2d3446; border-radius: 10px; padding: 12px 14px; margin: 0 auto 20px; max-width: 680px; display: flex; gap: 10px; align-items: center; }
-    .script-code { flex: 1; font-family: monospace; font-size: 0.8rem; color: #a5f3fc; overflow-x: auto; white-space: nowrap; }
-    .copy-btn { background: #10b981; color: #fff; border: none; border-radius: 6px; padding: 8px 14px; font-size: 0.85rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .copy-btn:hover { background: #059669; }
-    .search-box { width: 100%; max-width: 400px; display: block; margin: 0 auto 24px; padding: 10px 14px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; outline: none; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
-    .card { background: #161922; border: 1px solid #2d3446; border-radius: 12px; overflow: hidden; transition: transform 0.15s; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    html { scroll-behavior: smooth; }
+    body { background: #0a0c12; color: #f1f5f9; min-height: 100vh; overflow-x: hidden; }
+
+    /* Navbar & Hamburger */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10, 12, 18, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #1e293b;
+      padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { font-size: 1.15rem; font-weight: 800; color: #38bdf8; display: flex; align-items: center; gap: 8px; text-decoration: none; }
+    .brand span { color: #f8fafc; font-weight: 600; font-size: 0.78rem; background: #1e293b; padding: 2px 8px; border-radius: 99px; }
+
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .auth-pill {
+      background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
+      padding: 7px 14px; border-radius: 99px; font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; transition: 0.2s; white-space: nowrap;
+    }
+    .auth-pill:hover { border-color: #38bdf8; color: #38bdf8; }
+    .auth-pill.vip { background: rgba(56, 189, 248, 0.15); border-color: #38bdf8; color: #38bdf8; }
+    .auth-pill.admin { background: rgba(245, 158, 11, 0.15); border-color: #f59e0b; color: #fbbf24; }
+
+    .hamburger {
+      width: 40px; height: 40px; border-radius: 8px;
+      background: #161b26; border: 1px solid #2d3748;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      cursor: pointer; transition: 0.2s;
+    }
+    .hamburger:hover { border-color: #38bdf8; }
+    .hamburger div { width: 20px; height: 2px; background: #f1f5f9; border-radius: 2px; }
+
+    /* Drawer Menu */
+    .drawer-overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 199;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s;
+    }
+    .drawer-overlay.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; top: 0; right: -270px; width: 260px; height: 100vh; z-index: 200;
+      background: #0f131d; border-left: 1px solid #1e293b;
+      padding: 20px; display: flex; flex-direction: column; gap: 8px;
+      transition: right 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .drawer.open { right: 0; }
+    .drawer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #1e293b; }
+    .drawer-title { font-weight: 800; color: #38bdf8; font-size: 1.05rem; }
+    .close-btn { background: none; border: none; color: #94a3b8; font-size: 1.6rem; cursor: pointer; line-height: 1; }
+    .drawer a, .drawer button.drawer-btn {
+      color: #e2e8f0; text-decoration: none; padding: 12px 14px; border-radius: 8px;
+      font-weight: 600; font-size: 0.95rem; transition: 0.15s;
+      background: none; border: none; text-align: left; cursor: pointer; width: 100%;
+    }
+    .drawer a:hover, .drawer button.drawer-btn:hover { background: #1e293b; color: #38bdf8; }
+
+    /* Modal (Login / Dashboard / Admin) */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 300;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #131824; border: 1px solid #263145; border-radius: 16px;
+      width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto;
+      padding: 24px; position: relative;
+    }
+    .modal-close {
+      position: absolute; top: 14px; right: 16px; background: none; border: none;
+      color: #94a3b8; font-size: 1.5rem; cursor: pointer;
+    }
+    .modal h2 { font-size: 1.25rem; font-weight: 800; color: #f8fafc; margin-bottom: 6px; }
+    .modal p.sub { font-size: 0.85rem; color: #94a3b8; margin-bottom: 18px; }
+    .tabs { display: flex; gap: 6px; background: #0f131d; padding: 4px; border-radius: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      flex: 1; padding: 8px; border: none; border-radius: 6px; background: none;
+      color: #94a3b8; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    }
+    .tab-btn.active { background: #1e293b; color: #38bdf8; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.8rem; color: #cbd5e1; margin-bottom: 5px; font-weight: 600; }
+    .field input {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid #2d3748; background: #0f131d; color: #fff; outline: none; font-size: 0.9rem;
+    }
+    .field input:focus { border-color: #38bdf8; }
+    .btn-primary {
+      width: 100%; padding: 11px; border: none; border-radius: 8px;
+      background: #0284c7; color: #fff; font-weight: 700; font-size: 0.92rem;
+      cursor: pointer; margin-top: 4px; transition: 0.15s;
+    }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-danger {
+      width: 100%; padding: 10px; border: 1px solid #ef4444; border-radius: 8px;
+      background: rgba(239, 68, 68, 0.1); color: #f87171; font-weight: 700;
+      cursor: pointer; margin-top: 10px;
+    }
+    .auth-msg { font-size: 0.82rem; margin-top: 10px; min-height: 18px; color: #f87171; text-align: center; }
+    .auth-msg.ok { color: #10b981; }
+
+    .badge-role {
+      display: inline-block; padding: 3px 10px; border-radius: 99px;
+      font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
+    }
+    .badge-role.free { background: #1e293b; color: #94a3b8; }
+    .badge-role.vip { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+    .badge-role.admin { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+    .member-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; background: #0f131d; border: 1px solid #1e293b;
+      border-radius: 8px; margin-bottom: 8px; font-size: 0.82rem;
+    }
+    .member-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e2e8f0; flex: 1; }
+    .btn-toggle {
+      padding: 5px 10px; border: none; border-radius: 6px; font-size: 0.74rem;
+      font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .btn-toggle.to-vip { background: #0284c7; color: #fff; }
+    .btn-toggle.to-free { background: #334155; color: #e2e8f0; }
+
+    /* Sections */
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 18px; }
+    section { padding: 56px 0; border-bottom: 1px solid #151b28; }
+    section:last-of-type { border-bottom: none; }
+    .section-title { text-align: center; font-size: 1.65rem; font-weight: 800; margin-bottom: 8px; color: #f8fafc; }
+    .section-sub { text-align: center; color: #94a3b8; font-size: 0.92rem; margin-bottom: 28px; }
+
+    .hero { text-align: center; padding: 64px 0 48px; }
+    .badge { display: inline-block; background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); padding: 5px 14px; border-radius: 99px; font-size: 0.8rem; font-weight: 700; margin-bottom: 16px; }
+    .hero h1 { font-size: 2.2rem; font-weight: 900; line-height: 1.2; margin-bottom: 12px; background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { color: #94a3b8; max-width: 560px; margin: 0 auto 26px; font-size: 0.98rem; line-height: 1.5; }
+
+    .script-box {
+      background: #131824; border: 1px solid #263145; border-radius: 12px;
+      padding: 12px 14px; margin: 0 auto 18px; max-width: 680px;
+      display: flex; gap: 10px; align-items: center;
+    }
+    .script-code { flex: 1; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.8rem; color: #a5f3fc; overflow-x: auto; white-space: nowrap; text-align: left; }
+    .copy-btn {
+      background: #10b981; color: #fff; border: none; border-radius: 8px;
+      padding: 9px 16px; font-size: 0.85rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+
+    .stats-row { display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; margin-top: 28px; }
+    .stat-item { background: #111622; border: 1px solid #1f293b; border-radius: 10px; padding: 12px 22px; min-width: 120px; }
+    .stat-val { font-size: 1.3rem; font-weight: 800; color: #38bdf8; }
+    .stat-lbl { font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }
+
+    .search-box {
+      width: 100%; max-width: 420px; display: block; margin: 0 auto 24px;
+      padding: 11px 16px; border-radius: 10px; border: 1px solid #2d3748;
+      background: #131824; color: #fff; outline: none; font-size: 0.92rem;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+    .card {
+      background: #131824; border: 1px solid #222d40; border-radius: 14px;
+      overflow: hidden; transition: transform 0.18s, border-color 0.18s;
+      display: flex; flex-direction: column;
+    }
     .card:hover { transform: translateY(-4px); border-color: #38bdf8; }
-    .card img { width: 100%; height: 180px; object-fit: cover; background: #0f172a; display: block; }
-    .card-body { padding: 12px; }
-    .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 10px; color: #f8fafc; }
-    .btn { display: inline-block; width: 100%; text-align: center; padding: 8px; border-radius: 6px; background: #0284c7; color: #fff; text-decoration: none; font-size: 0.85rem; font-weight: 600; }
-    .btn:hover { background: #0369a1; }
+    .card img { width: 100%; height: 165px; object-fit: cover; background: #0f172a; display: block; }
+    .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .card-title { font-size: 0.95rem; font-weight: 700; color: #f8fafc; word-break: break-word; }
+    .btn-dl {
+      display: inline-block; width: 100%; text-align: center; padding: 9px;
+      border-radius: 8px; background: #0284c7; color: #fff; text-decoration: none;
+      font-size: 0.85rem; font-weight: 700;
+    }
+
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .feat-card { background: #131824; border: 1px solid #222d40; border-radius: 12px; padding: 20px; }
+    .feat-icon { font-size: 1.5rem; margin-bottom: 10px; }
+    .feat-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; color: #e2e8f0; }
+    .feat-card p { font-size: 0.86rem; color: #94a3b8; line-height: 1.45; }
+
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; max-width: 780px; margin: 0 auto; }
+    .price-card { background: #131824; border: 1px solid #263145; border-radius: 16px; padding: 26px 22px; display: flex; flex-direction: column; }
+    .price-card.vip { border-color: #38bdf8; background: linear-gradient(180deg, #162033 0%, #131824 100%); position: relative; }
+    .vip-tag { position: absolute; top: -11px; right: 18px; background: #38bdf8; color: #0a0c12; font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 99px; }
+    .price-name { font-size: 1.15rem; font-weight: 800; color: #f8fafc; margin-bottom: 6px; }
+    .price-val { font-size: 2rem; font-weight: 900; color: #38bdf8; margin-bottom: 14px; }
+    .price-val span { font-size: 0.85rem; color: #94a3b8; font-weight: 600; }
+    .price-list { list-style: none; margin-bottom: 22px; flex: 1; display: flex; flex-direction: column; gap: 9px; font-size: 0.88rem; color: #cbd5e1; }
+    .price-list li::before { content: "✓ "; color: #10b981; font-weight: 800; }
+    .btn-price {
+      display: block; text-align: center; padding: 11px; border-radius: 8px;
+      font-weight: 700; text-decoration: none; font-size: 0.9rem;
+      background: #1e293b; color: #f8fafc;
+    }
+    .price-card.vip .btn-price { background: #38bdf8; color: #0a0c12; }
+
+    footer { text-align: center; padding: 28px 16px; color: #64748b; font-size: 0.82rem; border-top: 1px solid #151b28; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>🦅 ELANG HUB — Cloud Maps</h1>
-    <p class="subtitle">Daftar map yang tersedia langsung di script Recorder</p>
 
-    <div class="script-box">
-      <div class="script-code" id="loadstringText">loadstring(game:HttpGet("https://raw.githubusercontent.com/HanzoProk/Recorder/main/ELANGHUB_Recorder"))()</div>
-      <button class="copy-btn" id="copyBtn">Copy Script</button>
+  <!-- Navbar -->
+  <header class="navbar">
+    <a href="#beranda" class="brand">🦅 ELANG HUB <span>v2.9.4</span></a>
+    <div class="nav-right">
+      <button class="auth-pill" id="navAuthBtn">Login</button>
+      <button class="hamburger" id="menuBtn" aria-label="Buka Menu">
+        <div></div><div></div><div></div>
+      </button>
     </div>
+  </header>
 
-    <input type="text" id="search" class="search-box" placeholder="Cari nama map..." />
-    <div id="grid" class="grid"></div>
+  <!-- Slide Drawer Menu -->
+  <div class="drawer-overlay" id="overlay"></div>
+  <nav class="drawer" id="drawer">
+    <div class="drawer-header">
+      <div class="drawer-title">🦅 Menu Navigasi</div>
+      <button class="close-btn" id="closeBtn">&times;</button>
+    </div>
+    <a href="#beranda" class="nav-link">🏠 Beranda</a>
+    <a href="#maps" class="nav-link">🗺️ List Map Cloud</a>
+    <a href="#fitur" class="nav-link">⚡ Fitur Script</a>
+    <a href="#harga" class="nav-link">💎 Harga & Paket</a>
+    <button class="drawer-btn" id="drawerAccountBtn">👤 Login / Akun Member</button>
+    <button class="drawer-btn" id="drawerAdminBtn" style="display:none;color:#fbbf24;">🛠️ Panel Admin</button>
+  </nav>
+
+  <!-- Auth / Account Modal -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal">
+      <button class="modal-close" id="closeAuthModal">&times;</button>
+
+      <!-- Belum Login -->
+      <div id="authFormView">
+        <h2>Akun ELANG HUB</h2>
+        <p class="sub">Masuk atau daftar untuk akses fitur & status member.</p>
+        <div class="tabs">
+          <button class="tab-btn active" id="tabLogin">Login</button>
+          <button class="tab-btn" id="tabRegister">Daftar Baru</button>
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="emailInput" placeholder="nama@email.com" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="passInput" placeholder="Minimal 6 karakter" />
+        </div>
+        <button class="btn-primary" id="submitAuthBtn">Masuk</button>
+        <div class="auth-msg" id="authMsg"></div>
+      </div>
+
+      <!-- Sudah Login (Dashboard Member) -->
+      <div id="accountView" style="display:none;">
+        <h2>Dashboard Member</h2>
+        <p class="sub" id="accEmail"></p>
+        <div style="background:#0f131d;border:1px solid #1e293b;border-radius:10px;padding:14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:0.88rem;color:#cbd5e1;">Status Akun</span>
+          <span class="badge-role free" id="accRoleBadge">FREE</span>
+        </div>
+        <button class="btn-primary" id="openAdminFromAcc" style="display:none;background:#d97706;">🛠️ Buka Panel Admin</button>
+        <button class="btn-danger" id="logoutBtn">Logout</button>
+      </div>
+    </div>
   </div>
 
-  <script>
+  <!-- Admin Panel Modal -->
+  <div class="modal-overlay" id="adminModal">
+    <div class="modal" style="max-width:520px;">
+      <button class="modal-close" id="closeAdminModal">&times;</button>
+      <h2>🛠️ Panel Admin</h2>
+      <p class="sub">Kelola status member (Free ↔ VIP) secara langsung.</p>
+      <div id="memberList" style="max-height:360px;overflow-y:auto;">
+        <p style="color:#94a3b8;font-size:0.85rem;text-align:center;">Memuat daftar member...</p>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- BERANDA -->
+    <section id="beranda" class="hero">
+      <div class="badge">✨ Cloud Maps Auto-Fetch Aktif</div>
+      <h1>ELANG HUB Recorder</h1>
+      <p>Script recorder & playback Roblox ultra-halus dengan adaptive height, edge-safe rollback, dan daftar Cloud Maps yang otomatis ter-update dari GitHub.</p>
+
+      <div class="script-box">
+        <div class="script-code" id="loadstringText">loadstring(game:HttpGet("https://raw.githubusercontent.com/HanzoProk/Recorder/main/ELANGHUB_Recorder"))()</div>
+        <button class="copy-btn" id="copyBtn">Copy Script</button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-val" id="totalMaps">0</div>
+          <div class="stat-lbl">Map Tersedia</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val">120 Hz</div>
+          <div class="stat-lbl">Max Sample Rate</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val">1:1</div>
+          <div class="stat-lbl">Exact Replay</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIST MAP -->
+    <section id="maps">
+      <h2 class="section-title">🗺️ List Cloud Maps</h2>
+      <p class="section-sub">Semua map di bawah bisa langsung didownload di dalam script (tab Playback & Merge).</p>
+      <input type="text" id="search" class="search-box" placeholder="Cari nama map..." />
+      <div id="grid" class="grid"></div>
+    </section>
+
+    <!-- FITUR SCRIPT -->
+    <section id="fitur">
+      <h2 class="section-title">⚡ Fitur Unggulan Script</h2>
+      <p class="section-sub">Dibangun khusus agar ringan, presisi, dan anti-nyangkut di berbagai map obby & summit.</p>
+      <div class="features-grid">
+        <div class="feat-card"><div class="feat-icon">🎯</div><h3>Adaptive Height & Anti-Edge</h3><p>Menyesuaikan tinggi avatar otomatis dan mencegah karakter tersangkut di pinggir part/tangga.</p></div>
+        <div class="feat-card"><div class="feat-icon">↩️</div><h3>Edge-Safe Rollback</h3><p>Mundur aman ke pijakan sebelumnya saat gagal lompat tanpa perlu mengulang rekaman dari awal.</p></div>
+        <div class="feat-card"><div class="feat-icon">🔗</div><h3>Smart Merge Route</h3><p>Gabungkan Route_1, Route_2, dan seterusnya menjadi satu jalur panjang yang mulus.</p></div>
+        <div class="feat-card"><div class="feat-icon">🎥</div><h3>4 Mode Kamera</h3><p>Normal, Smooth Follow, Sesuai Recordan 1:1, dan Cinematic untuk kebutuhan konten.</p></div>
+        <div class="feat-card"><div class="feat-icon">🌈</div><h3>Jalur 3D Neon Ultra-Lite</h3><p>Garis kurva halus dengan pilihan warna bebas dan Bloom effect yang tetap ringan di FPS.</p></div>
+        <div class="feat-card"><div class="feat-icon">🚀</div><h3>Misc & FPS Booster</h3><p>Fullbright, Ultra Anti-Lag, Anti-AFK 20 menit, 10 preset Skybox, hingga HD/4K Mode.</p></div>
+      </div>
+    </section>
+
+    <!-- HARGA -->
+    <section id="harga">
+      <h2 class="section-title">💎 Harga & Paket</h2>
+      <p class="section-sub">Ubah harga atau link order (Discord/WhatsApp) langsung di bagian ini kapan saja.</p>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div class="price-name">Free Access</div>
+          <div class="price-val">Rp 0 <span>/ selamanya</span></div>
+          <ul class="price-list">
+            <li>Akses script Recorder lengkap</li>
+            <li>Simpan & Load route lokal</li>
+            <li>Download Cloud Maps publik</li>
+            <li>Update fitur standar</li>
+          </ul>
+          <a href="#beranda" class="btn-price">Pakai Sekarang</a>
+        </div>
+        <div class="price-card vip">
+          <div class="vip-tag">POPULER</div>
+          <div class="price-name">VIP / Request Map</div>
+          <div class="price-val">Rp 15.000 <span>/ mulai</span></div>
+          <ul class="price-list">
+            <li>Akses semua map VIP & eksklusif</li>
+            <li>Bisa request rekam map baru</li>
+            <li>Prioritas update kalau map berubah</li>
+            <li>Support langsung lewat Discord/WA</li>
+          </ul>
+          <a href="#" class="btn-price" onclick="alert('Ganti href tombol ini dengan link Discord atau WhatsApp kamu!'); return false;">Order Sekarang</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>© 2026 ELANG HUB • Powered by GitHub, Vercel & Firebase</footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+      signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const ADMIN_EMAIL = "gamerswact12@gmail.com";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBEsLuk1F-NnAXnRDhO_kTkqlbnOQanJ5w",
+      authDomain: "elanghub-web.firebaseapp.com",
+      projectId: "elanghub-web",
+      storageBucket: "elanghub-web.firebasestorage.app",
+      messagingSenderId: "69353614571",
+      appId: "1:69353614571:web:027a75b3fca0ddc76d62ae"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Drawer Logic
+    const drawer = document.getElementById('drawer');
+    const overlay = document.getElementById('overlay');
+    const toggleDrawer = (open) => {
+      drawer.classList.toggle('open', open);
+      overlay.classList.toggle('open', open);
+    };
+    document.getElementById('menuBtn').addEventListener('click', () => toggleDrawer(true));
+    document.getElementById('closeBtn').addEventListener('click', () => toggleDrawer(false));
+    overlay.addEventListener('click', () => toggleDrawer(false));
+    document.querySelectorAll('.nav-link').forEach(l => l.addEventListener('click', () => toggleDrawer(false)));
+
+    // Modal Logic
+    const authModal = document.getElementById('authModal');
+    const adminModal = document.getElementById('adminModal');
+    const navAuthBtn = document.getElementById('navAuthBtn');
+    const drawerAccountBtn = document.getElementById('drawerAccountBtn');
+    const drawerAdminBtn = document.getElementById('drawerAdminBtn');
+    const openAdminFromAcc = document.getElementById('openAdminFromAcc');
+
+    const openAuth = () => { toggleDrawer(false); authModal.classList.add('open'); };
+    navAuthBtn.addEventListener('click', openAuth);
+    drawerAccountBtn.addEventListener('click', openAuth);
+    document.getElementById('closeAuthModal').addEventListener('click', () => authModal.classList.remove('open'));
+    document.getElementById('closeAdminModal').addEventListener('click', () => adminModal.classList.remove('open'));
+
+    // Tabs Login / Register
+    let isRegister = false;
+    const tabLogin = document.getElementById('tabLogin');
+    const tabRegister = document.getElementById('tabRegister');
+    const submitAuthBtn = document.getElementById('submitAuthBtn');
+    const authMsg = document.getElementById('authMsg');
+
+    tabLogin.addEventListener('click', () => {
+      isRegister = false;
+      tabLogin.classList.add('active'); tabRegister.classList.remove('active');
+      submitAuthBtn.innerText = 'Masuk'; authMsg.innerText = '';
+    });
+    tabRegister.addEventListener('click', () => {
+      isRegister = true;
+      tabRegister.classList.add('active'); tabLogin.classList.remove('active');
+      submitAuthBtn.innerText = 'Daftar Akun'; authMsg.innerText = '';
+    });
+
+    submitAuthBtn.addEventListener('click', async () => {
+      const email = document.getElementById('emailInput').value.trim();
+      const pass = document.getElementById('passInput').value;
+      authMsg.className = 'auth-msg';
+      if (!email || pass.length < 6) {
+        authMsg.innerText = 'Masukkan email valid & password minimal 6 karakter.';
+        return;
+      }
+      submitAuthBtn.disabled = true;
+      try {
+        if (isRegister) {
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          await setDoc(doc(db, 'users', cred.user.uid), {
+            email: email.toLowerCase(),
+            role: 'free',
+            createdAt: Date.now()
+          });
+          authMsg.className = 'auth-msg ok';
+          authMsg.innerText = 'Berhasil daftar!';
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+        }
+      } catch (e) {
+        authMsg.innerText = e.message.replace('Firebase: ', '');
+      } finally {
+        submitAuthBtn.disabled = false;
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await signOut(auth);
+      authModal.classList.remove('open');
+    });
+
+    // State Login
+    onAuthStateChanged(auth, async (user) => {
+      const authFormView = document.getElementById('authFormView');
+      const accountView = document.getElementById('accountView');
+      const accEmail = document.getElementById('accEmail');
+      const accRoleBadge = document.getElementById('accRoleBadge');
+
+      if (!user) {
+        authFormView.style.display = 'block';
+        accountView.style.display = 'none';
+        navAuthBtn.innerText = 'Login';
+        navAuthBtn.className = 'auth-pill';
+        drawerAdminBtn.style.display = 'none';
+        openAdminFromAcc.style.display = 'none';
+        return;
+      }
+
+      authFormView.style.display = 'none';
+      accountView.style.display = 'block';
+      accEmail.innerText = user.email;
+
+      const isAdmin = user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      let role = isAdmin ? 'admin' : 'free';
+
+      if (!isAdmin) {
+        try {
+          const snap = await getDoc(doc(db, 'users', user.uid));
+          if (snap.exists()) role = snap.data().role || 'free';
+        } catch (_) {}
+      }
+
+      accRoleBadge.innerText = role.toUpperCase();
+      accRoleBadge.className = `badge-role ${role}`;
+      navAuthBtn.innerText = isAdmin ? 'Admin' : (role === 'vip' ? 'VIP' : 'Akun');
+      navAuthBtn.className = `auth-pill ${isAdmin ? 'admin' : (role === 'vip' ? 'vip' : '')}`;
+      drawerAdminBtn.style.display = isAdmin ? 'block' : 'none';
+      openAdminFromAcc.style.display = isAdmin ? 'block' : 'none';
+    });
+
+    // Panel Admin
+    async function openAdminPanel() {
+      toggleDrawer(false);
+      authModal.classList.remove('open');
+      adminModal.classList.add('open');
+      const memberList = document.getElementById('memberList');
+      memberList.innerHTML = '<p style="color:#94a3b8;font-size:0.85rem;text-align:center;">Memuat daftar member...</p>';
+
+      try {
+        const snap = await getDocs(collection(db, 'users'));
+        if (snap.empty) {
+          memberList.innerHTML = '<p style="color:#94a3b8;font-size:0.85rem;text-align:center;">Belum ada member terdaftar.</p>';
+          return;
+        }
+        memberList.innerHTML = '';
+        snap.forEach(d => {
+          const data = d.data();
+          const role = data.role || 'free';
+          const row = document.createElement('div');
+          row.className = 'member-row';
+          row.innerHTML = `
+            <span class="member-email">${data.email}</span>
+            <span class="badge-role ${role}">${role.toUpperCase()}</span>
+            <button class="btn-toggle ${role === 'vip' ? 'to-free' : 'to-vip'}">
+              ${role === 'vip' ? 'Turun Free' : 'Jadikan VIP'}
+            </button>
+          `;
+          row.querySelector('button').addEventListener('click', async () => {
+            const newRole = role === 'vip' ? 'free' : 'vip';
+            await updateDoc(doc(db, 'users', d.id), { role: newRole });
+            openAdminPanel();
+          });
+          memberList.appendChild(row);
+        });
+      } catch (e) {
+        memberList.innerHTML = `<p style="color:#f87171;font-size:0.82rem;text-align:center;">Gagal memuat: ${e.message}</p>`;
+      }
+    }
+
+    drawerAdminBtn.addEventListener('click', openAdminPanel);
+    openAdminFromAcc.addEventListener('click', openAdminPanel);
+
+    // Copy Loadstring
     const copyBtn = document.getElementById('copyBtn');
     const loadstringText = document.getElementById('loadstringText').innerText;
-
     copyBtn.addEventListener('click', () => {
       navigator.clipboard.writeText(loadstringText).then(() => {
         copyBtn.innerText = 'Tersalin!';
@@ -54,21 +563,27 @@
       });
     });
 
+    // Fetch Maps
     let allMaps = [];
     const grid = document.getElementById('grid');
     const search = document.getElementById('search');
+    const totalMaps = document.getElementById('totalMaps');
 
     function render(list) {
+      if (list.length === 0) {
+        grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#94a3b8;">Map tidak ditemukan.</p>';
+        return;
+      }
       grid.innerHTML = list.map(m => {
         const imgUrl = m.placeId
           ? `/api/thumb?placeId=${m.placeId}`
-          : (m.image || 'https://via.placeholder.com/300x180?text=No+Image');
+          : (m.image || 'https://via.placeholder.com/300x165?text=No+Image');
         return `
           <div class="card">
             <img src="${imgUrl}" alt="${m.name}" loading="lazy" />
             <div class="card-body">
               <div class="card-title">${m.name}</div>
-              <a class="btn" href="${m.file}" download>Download JSON</a>
+              <a class="btn-dl" href="${m.file}" download>Download JSON</a>
             </div>
           </div>
         `;
@@ -79,10 +594,11 @@
       .then(res => res.json())
       .then(data => {
         allMaps = data;
+        totalMaps.innerText = data.length;
         render(allMaps);
       })
       .catch(() => {
-        grid.innerHTML = '<p style="text-align:center;color:#f87171;">Gagal memuat index.json</p>';
+        grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#f87171;">Gagal memuat index.json</p>';
       });
 
     search.addEventListener('input', e => {
