@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ELANG HUB — Daftar Cloud Maps</title>
+  <title>ELANG HUB — Cloud Maps</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
     body { background: #0e1016; color: #f1f5f9; padding: 24px 16px; }
@@ -18,7 +18,7 @@
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
     .card { background: #161922; border: 1px solid #2d3446; border-radius: 12px; overflow: hidden; transition: transform 0.15s; }
     .card:hover { transform: translateY(-4px); border-color: #38bdf8; }
-    .card img { width: 100%; height: 140px; object-fit: cover; background: #0f172a; display: block; }
+    .card img { width: 100%; height: 180px; object-fit: cover; background: #0f172a; display: block; }
     .card-body { padding: 12px; }
     .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 10px; color: #f8fafc; }
     .btn { display: inline-block; width: 100%; text-align: center; padding: 8px; border-radius: 6px; background: #0284c7; color: #fff; text-decoration: none; font-size: 0.85rem; font-weight: 600; }
@@ -59,15 +59,20 @@
     const search = document.getElementById('search');
 
     function render(list) {
-      grid.innerHTML = list.map(m => `
-        <div class="card">
-          <img src="${m.image || 'https://via.placeholder.com/300x160?text=No+Image'}" alt="${m.name}" />
-          <div class="card-body">
-            <div class="card-title">${m.name}</div>
-            <a class="btn" href="${m.file}" download>Download JSON</a>
+      grid.innerHTML = list.map(m => {
+        const imgUrl = m.placeId
+          ? `/api/thumb?placeId=${m.placeId}`
+          : (m.image || 'https://via.placeholder.com/300x180?text=No+Image');
+        return `
+          <div class="card">
+            <img src="${imgUrl}" alt="${m.name}" loading="lazy" />
+            <div class="card-body">
+              <div class="card-title">${m.name}</div>
+              <a class="btn" href="${m.file}" download>Download JSON</a>
+            </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     fetch('index.json?t=' + Date.now())
