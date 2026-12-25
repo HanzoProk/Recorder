@@ -14,27 +14,30 @@ jobs:
   update-index:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
+      - name: Clone repository
+        run: |
+          git clone --depth 1 --branch main https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git repo
 
       - name: Generate index.json
+        working-directory: repo
         run: |
           node -e "
           const fs = require('fs');
           const path = require('path');
           const dir = 'maps';
-          const files = fs.readdirSync(dir)
-            .filter(f => f.endsWith('.json'))
-            .map(f => ({
-              name: f.replace(/\.json$/i, ''),
-              file: path.posix.join(dir, f)
-            }));
+          const files = fs.existsSync(dir)
+            ? fs.readdirSync(dir)
+                .filter(f => f.endsWith('.json'))
+                .map(f => ({
+                  name: f.replace(/\.json$/i, ''),
+                  file: path.posix.join(dir, f)
+                }))
+            : [];
           fs.writeFileSync('index.json', JSON.stringify(files, null, 2));
           "
 
       - name: Commit index.json
+        working-directory: repo
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
