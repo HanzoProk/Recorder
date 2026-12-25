@@ -1,0 +1,39 @@
+name: Update index.json
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'maps/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate index.json
+        run: |
+          node -e "
+          const fs = require('fs');
+          const path = require('path');
+          const dir = 'maps';
+          const files = fs.readdirSync(dir)
+            .filter(f => f.endsWith('.json'))
+            .map(f => ({
+              name: f.replace(/\.json$/i, ''),
+              file: path.posix.join(dir, f)
+            }));
+          fs.writeFileSync('index.json', JSON.stringify(files, null, 2));
+          "
+
+      - name: Commit index.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.json
+          git diff --cached --quiet || (git commit -m "Auto update index.json" && git push)
