@@ -115,14 +115,22 @@ end
 local WindUI
 do
     local urls = {
-        "https://github.com/Footagesus/WindUI/releases/latest/download/main.lua",
-        "https://raw.githubusercontent.com/Footagesus/WindUI/main/dist/main.lua",
+        "https://github.com/Footagesus/WindUI/releases/download/1.6.66/main.lua",
+        "https://raw.githubusercontent.com/Footagesus/WindUI/d2c9bac5f96f997418d680d19cb759892542e492/dist/main.lua",
     }
     for _, url in ipairs(urls) do
         local ok, res = pcall(function()
-            return loadstring(game:HttpGet(url))()
+            local source = game:HttpGet(url)
+            if type(source) ~= "string" or #source < 100 or #source > 1000000 then
+                return nil
+            end
+            local compiled = loadstring(source)
+            if type(compiled) ~= "function" then
+                return nil
+            end
+            return compiled()
         end)
-        if ok and res then
+        if ok and type(res) == "table" then
             WindUI = res
             break
         end
@@ -333,7 +341,16 @@ function ConfigSys.load()
 
     for k, v in pairs(data) do
         if k == "PathColor" and type(v) == "table" and type(v.R) == "number" then
-            CFG.PathColor = Color3.fromRGB(math.clamp(v.R, 0, 255), math.clamp(v.G, 0, 255), math.clamp(v.B, 0, 255))
+            local r = tonumber(v.R)
+            local g = tonumber(v.G)
+            local b = tonumber(v.B)
+            if r and g and b then
+                CFG.PathColor = Color3.fromRGB(
+                    math.clamp(r, 0, 255),
+                    math.clamp(g, 0, 255),
+                    math.clamp(b, 0, 255)
+                )
+            end
         elseif k == "AccelMode" and type(v) == "string" then
             CFG.AccelMode = ACCEL_MODE_MAP[v] or "Normal (1.0x Exact 1:1)"
         elseif CFG[k] ~= nil and type(CFG[k]) == type(v) then
@@ -2701,7 +2718,22 @@ end
 local function deserializeAsync(arr, allowYield)
     local out = table.create(#arr)
     for i, d in ipairs(arr) do
-        local vel = Vector3.new(d.vx or 0, d.vy or 0, d.vz or 0)
+        local function isFiniteNumber(v)
+            return type(v) == "number" and v == v and math.abs(v) < math.huge
+        end
+        if type(d) ~= "table"
+            or not isFiniteNumber(d.px)
+            or not isFiniteNumber(d.py)
+            or not isFiniteNumber(d.pz)
+            or not isFiniteNumber(d.rx)
+            or not isFiniteNumber(d.ry)
+            or not isFiniteNumber(d.rz) then
+            return nil
+        end
+        local vx = isFiniteNumber(d.vx) and d.vx or 0
+        local vy = isFiniteNumber(d.vy) and d.vy or 0
+        local vz = isFiniteNumber(d.vz) and d.vz or 0
+        local vel = Vector3.new(vx, vy, vz)
         local rawState = d.s or "Enum.HumanoidStateType.Running"
         if CFG.SkipClimbing and string.find(rawState, "Climbing", 1, true) then
             rawState = "Enum.HumanoidStateType.Running"
@@ -2985,6 +3017,9 @@ local function loadEntry(e, allowYield)
             rawCurveFrames = deserializeAsync(d.frames, allowYield)
         end
         if allowYield then task.wait() end
+        if type(rawCurveFrames) ~= "table" or #rawCurveFrames < 2 then
+            return nil
+        end
 
         local playbackFrames = buildPlaybackFrames(rawCurveFrames)
 
