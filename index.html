@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELANGHUB Recorder - Daftar Map</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0d1117; color: #e6edf3; padding: 24px 16px; min-height: 100vh; }
+    .container { max-width: 720px; margin: 0 auto; }
+    header { margin-bottom: 24px; }
+    h1 { font-size: 1.5rem; margin-bottom: 6px; color: #58a6ff; }
+    p.sub { font-size: 0.9rem; color: #8b949e; }
+    .search-box {
+      width: 100%; padding: 12px 14px; border-radius: 8px;
+      border: 1px solid #30363d; background: #161b22; color: #e6edf3;
+      font-size: 0.95rem; margin-bottom: 16px; outline: none;
+    }
+    .search-box:focus { border-color: #58a6ff; }
+    .stats { font-size: 0.85rem; color: #8b949e; margin-bottom: 12px; }
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: #161b22; border: 1px solid #30363d; border-radius: 8px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .map-name { font-size: 0.95rem; font-weight: 600; word-break: break-word; color: #f0f6fc; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, a.btn {
+      padding: 7px 12px; border-radius: 6px; border: 1px solid #30363d;
+      background: #21262d; color: #c9d1d9; font-size: 0.82rem; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center;
+    }
+    button:hover, a.btn:hover { background: #30363d; color: #fff; }
+    .btn-primary { background: #238636; border-color: #2ea043; color: #fff; }
+    .btn-primary:hover { background: #2ea043; }
+    .empty { text-align: center; color: #8b949e; padding: 32px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>ELANGHUB Recorder</h1>
+      <p class="sub">Daftar map JSON yang tersedia untuk di-load otomatis dari script.</p>
+    </header>
+
+    <input type="text" id="search" class="search-box" placeholder="Cari nama map..." />
+    <div id="stats" class="stats">Memuat daftar map...</div>
+    <div id="list" class="list"></div>
+  </div>
+
+  <script>
+    const BASE_RAW = 'https://raw.githubusercontent.com/HanzoProk/Recorder/main/';
+    let allMaps = [];
+
+    const listEl = document.getElementById('list');
+    const statsEl = document.getElementById('stats');
+    const searchEl = document.getElementById('search');
+
+    async function loadMaps() {
+      try {
+        const res = await fetch(BASE_RAW + 'index.json?t=' + Date.now());
+        if (!res.ok) throw new Error('Gagal memuat index.json');
+        allMaps = await res.json();
+        render(allMaps);
+      } catch (err) {
+        statsEl.textContent = 'Gagal memuat data.';
+        listEl.innerHTML = `<div class="empty">${err.message}</div>`;
+      }
+    }
+
+    function render(items) {
+      statsEl.textContent = `Menampilkan ${items.length} map`;
+      if (!items.length) {
+        listEl.innerHTML = '<div class="empty">Tidak ada map yang cocok.</div>';
+        return;
+      }
+
+      listEl.innerHTML = items.map(item => {
+        const rawUrl = BASE_RAW + encodeURI(item.file);
+        return `
+          <div class="card">
+            <div class="map-name">${item.name}</div>
+            <div class="actions">
+              <button class="btn-primary" onclick="copyText('${rawUrl}', this)">Copy Raw URL</button>
+              <a class="btn" href="${rawUrl}" target="_blank" rel="noopener">Download JSON</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function copyText(text, btn) {
+      try {
+        await navigator.clipboard.writeText(text);
+        const old = btn.textContent;
+        btn.textContent = 'Tersalin!';
+        setTimeout(() => btn.textContent = old, 1500);
+      } catch {
+        prompt('Salin URL ini:', text);
+      }
+    }
+
+    searchEl.addEventListener('input', () => {
+      const q = searchEl.value.toLowerCase().trim();
+      const filtered = allMaps.filter(m => m.name.toLowerCase().includes(q));
+      render(filtered);
+    });
+
+    loadMaps();
+  </script>
+</body>
+</html>
