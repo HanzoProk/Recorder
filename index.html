@@ -7,7 +7,12 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     html { scroll-behavior: smooth; }
-    body { background: #0a0c12; color: #f1f5f9; min-height: 100vh; overflow-x: hidden; }
+    body {
+      background: radial-gradient(circle at 50% 0%, #111b30 0%, #0a0c12 52%, #07090e 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
 
     /* Server Status Banner */
     .status-banner {
@@ -25,9 +30,9 @@
     /* Navbar */
     .navbar {
       position: sticky; top: 0; z-index: 100;
-      background: rgba(10, 12, 18, 0.88);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid #1e293b;
+      background: rgba(10, 12, 18, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.14);
       padding: 14px 20px;
       display: flex; align-items: center; justify-content: space-between;
     }
@@ -73,12 +78,14 @@
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 300;
       display: none; align-items: center; justify-content: center; padding: 16px;
+      backdrop-filter: blur(4px);
     }
     .modal-overlay.open { display: flex; }
     .modal {
       background: #131824; border: 1px solid #263145; border-radius: 16px;
       width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto;
       padding: 22px; position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
     .modal-close { position: absolute; top: 14px; right: 16px; background: none; border: none; color: #94a3b8; font-size: 1.5rem; cursor: pointer; }
     .modal h2 { font-size: 1.25rem; font-weight: 800; margin-bottom: 6px; }
@@ -107,6 +114,10 @@
     .btn-bulk {
       width: 100%; padding: 10px; border: none; border-radius: 8px;
       background: #10b981; color: #fff; font-weight: 700; font-size: 0.86rem; cursor: pointer; margin-top: 4px;
+    }
+    .btn-warn {
+      width: 100%; padding: 10px; border: none; border-radius: 8px;
+      background: linear-gradient(90deg, #d97706, #b45309); color: #fff; font-weight: 800; font-size: 0.84rem; cursor: pointer; margin-top: 6px;
     }
     .btn-secondary {
       width: 100%; padding: 9px; border: 1px solid #334155; border-radius: 8px;
@@ -182,12 +193,123 @@
 
     .hero { text-align: center; padding: 56px 0 44px; }
     .badge { display: inline-block; background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); padding: 5px 14px; border-radius: 99px; font-size: 0.8rem; font-weight: 700; margin-bottom: 16px; }
-    .hero h1 { font-size: 2.2rem; font-weight: 900; margin-bottom: 12px; background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .hero p { color: #94a3b8; max-width: 560px; margin: 0 auto 24px; font-size: 0.98rem; line-height: 1.5; }
+    .hero h1 { font-size: 2.3rem; font-weight: 900; margin-bottom: 12px; background: linear-gradient(90deg, #38bdf8, #818cf8, #2dd4bf); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { color: #94a3b8; max-width: 560px; margin: 0 auto 28px; font-size: 0.98rem; line-height: 1.5; }
 
-    .script-box { background: #131824; border: 1px solid #263145; border-radius: 12px; padding: 12px 14px; margin: 0 auto 14px; max-width: 680px; display: flex; gap: 10px; align-items: center; }
-    .script-code { flex: 1; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.8rem; color: #a5f3fc; overflow-x: auto; white-space: nowrap; text-align: left; }
-    .copy-btn { background: #10b981; color: #fff; border: none; border-radius: 8px; padding: 9px 16px; font-size: 0.85rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    /* === 3D MODERN LOADER / COPY SCRIPT BOX === */
+    .loader-stage {
+      perspective: 1100px;
+      max-width: 720px;
+      margin: 0 auto 22px;
+    }
+    .loader-3d {
+      position: relative;
+      background: linear-gradient(145deg, rgba(22, 31, 50, 0.92), rgba(11, 16, 28, 0.95));
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 18px;
+      padding: 14px 16px 16px;
+      transform: rotateX(4deg);
+      transform-style: preserve-3d;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.65),
+        0 8px 0 #0c1627,
+        0 10px 25px rgba(56, 189, 248, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+    .loader-3d::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 20%, rgba(56, 189, 248, 0.08) 45%, transparent 65%);
+      pointer-events: none;
+    }
+    .loader-3d:hover {
+      transform: rotateX(0deg) translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.72);
+      box-shadow:
+        0 28px 55px rgba(0, 0, 0, 0.72),
+        0 12px 0 #0c1627,
+        0 14px 36px rgba(56, 189, 248, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+    .loader-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .window-dots { display: flex; gap: 6px; align-items: center; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.red { background: #ef4444; box-shadow: 0 0 6px rgba(239, 68, 68, 0.5); }
+    .dot.yellow { background: #f59e0b; box-shadow: 0 0 6px rgba(245, 158, 11, 0.5); }
+    .dot.green { background: #10b981; box-shadow: 0 0 6px rgba(16, 185, 129, 0.5); }
+    .loader-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      background: rgba(14, 165, 233, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 3px 10px;
+      border-radius: 99px;
+    }
+    .script-box {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      background: rgba(7, 10, 17, 0.9);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.65);
+    }
+    .script-code {
+      flex: 1;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.81rem;
+      color: #a5f3fc;
+      overflow-x: auto;
+      white-space: nowrap;
+      text-align: left;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+    .copy-btn {
+      position: relative;
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 5px 0 #047857, 0 8px 18px rgba(16, 185, 129, 0.32);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.2s ease;
+    }
+    .copy-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #047857, 0 12px 24px rgba(16, 185, 129, 0.42);
+    }
+    .copy-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #047857, 0 4px 10px rgba(16, 185, 129, 0.25);
+    }
+    .copy-btn.copied {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      box-shadow: 0 5px 0 #0369a1, 0 8px 18px rgba(56, 189, 248, 0.4);
+    }
+
+    @media (max-width: 580px) {
+      .script-box { flex-direction: column; align-items: stretch; }
+      .copy-btn { width: 100%; }
+      .loader-3d { transform: rotateX(2deg); }
+    }
 
     .hero-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
     .hero-btn {
@@ -239,6 +361,60 @@
     }
     .btn-price.wa { background: #16a34a; color: #fff; }
     .btn-price.dc { background: #5865F2; color: #fff; }
+
+    /* Floating Slow Backsound Toggle */
+    .music-fab {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 250;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 99px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      color: #e2e8f0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 18px rgba(56, 189, 248, 0.14);
+      transition: 0.2s ease;
+    }
+    .music-fab:hover {
+      border-color: #38bdf8;
+      transform: translateY(-2px);
+    }
+    .music-fab.playing {
+      border-color: #10b981;
+      color: #a7f3d0;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 18px rgba(16, 185, 129, 0.28);
+    }
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+    .eq-bars span {
+      width: 2.5px;
+      height: 4px;
+      background: #94a3b8;
+      border-radius: 2px;
+      transition: 0.2s;
+    }
+    .music-fab.playing .eq-bars span {
+      background: #10b981;
+      animation: eqPulse 1.1s ease-in-out infinite;
+    }
+    .music-fab.playing .eq-bars span:nth-child(2) { animation-delay: 0.25s; }
+    .music-fab.playing .eq-bars span:nth-child(3) { animation-delay: 0.5s; }
+    @keyframes eqPulse {
+      0%, 100% { height: 4px; }
+      50% { height: 12px; }
+    }
 
     footer { text-align: center; padding: 28px 16px; color: #64748b; font-size: 0.82rem; border-top: 1px solid #151b28; }
   </style>
@@ -305,7 +481,7 @@
           </div>
         </div>
 
-        <!-- Status & Durasi Key Aktif + Reset HWID Member -->
+        <!-- Status & Durasi Key Aktif + Reset HWID Member (Cooldown 6 Jam) -->
         <div class="key-status-box">
           <div class="key-status-row">
             <span style="color:#cbd5e1;font-weight:700;">🔑 Status Key Aktif</span>
@@ -449,7 +625,7 @@
         </div>
 
         <div class="bulk-box">
-          <div class="bulk-title">⚡ Generate Key Baru</div>
+          <div class="bulk-title">⚡ Generate Key & Reset HWID Massal</div>
           <div style="display:flex;gap:8px;margin-bottom:8px;">
             <div class="field" style="flex:1;margin:0;"><label>Tipe</label>
               <select id="genKeyType"><option value="vip">VIP</option><option value="free">FREE</option></select>
@@ -468,6 +644,7 @@
             </div>
           </div>
           <button class="btn-bulk" id="genKeyBtn">🔑 Generate Key</button>
+          <button class="btn-warn" id="resetAllHwidBtn">🔄 Reset HWID All Member (No Cooldown)</button>
         </div>
 
         <div class="auth-msg" id="keyAdminMsg"></div>
@@ -483,10 +660,25 @@
       <div class="badge">✨ Cloud Maps & Key System Aktif</div>
       <h1>ELANG HUB Recorder</h1>
       <p>Script recorder & playback Roblox ultra-halus dengan adaptive height, edge-safe rollback, dan daftar Cloud Maps yang otomatis ter-update dari GitHub.</p>
-      <div class="script-box">
-        <div class="script-code" id="loadstringText">loadstring(game:HttpGet("https://raw.githubusercontent.com/HanzoProk/Recorder/main/ELANGHUB_Recorder"))()</div>
-        <button class="copy-btn" id="copyBtn">Copy Script</button>
+
+      <!-- 3D MODERN COPY LOADER / SCRIPT -->
+      <div class="loader-stage">
+        <div class="loader-3d">
+          <div class="loader-topbar">
+            <div class="window-dots">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            <span class="loader-label">⚡ Lua Loader v2.9.4</span>
+          </div>
+          <div class="script-box">
+            <div class="script-code" id="loadstringText">loadstring(game:HttpGet("https://raw.githubusercontent.com/HanzoProk/Recorder/main/ELANGHUB_Recorder"))()</div>
+            <button class="copy-btn" id="copyBtn">📋 Copy Script</button>
+          </div>
+        </div>
       </div>
+
       <div class="hero-actions">
         <button class="hero-btn free-key" id="heroFreeKeyBtn">🔑 Ambil Free Key (12 Jam)</button>
         <a href="#harga" class="hero-btn vip-cta">👑 Upgrade VIP Tanpa Iklan</a>
@@ -527,6 +719,12 @@
       <div class="pricing-grid" id="pricingGrid"></div>
     </section>
   </main>
+
+  <!-- Floating Slow Backsound Toggle -->
+  <button class="music-fab" id="musicToggleBtn" aria-label="Toggle Backsound Musik Slow">
+    <span class="eq-bars"><span></span><span></span><span></span></span>
+    <span id="musicLabel">Musik: Off</span>
+  </button>
 
   <footer>© 2026 ELANG HUB • Powered by GitHub, Vercel & Firebase</footer>
 
@@ -577,6 +775,76 @@
         features: ["Akses semua map VIP & eksklusif", "Tanpa iklan / checkpoint key", "Bisa request rekam map baru", "Support langsung lewat Discord/WA"]
       }
     ];
+
+    // === Slow Ambient Backsound (Built-in Web Audio Synth, no external file needed) ===
+    let audioCtx = null;
+    let masterGain = null;
+    let chordInterval = null;
+    let isMusicPlaying = false;
+    const CHORDS = [
+      [174.61, 220.00, 261.63, 329.63], // Fmaj7
+      [164.81, 196.00, 246.94, 293.66], // Em7
+      [146.83, 174.61, 220.00, 261.63], // Dm7
+      [130.81, 196.00, 246.94, 329.63]  // Cmaj7
+    ];
+    let chordIndex = 0;
+
+    function playAmbientChord() {
+      if (!audioCtx || !masterGain || !isMusicPlaying) return;
+      const now = audioCtx.currentTime;
+      const freqs = CHORDS[chordIndex % CHORDS.length];
+      chordIndex++;
+
+      freqs.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc.type = idx === 0 ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(f, now);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(620, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(idx === 0 ? 0.08 : 0.045, now + 1.4);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 5.6);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+
+        osc.start(now);
+        osc.stop(now + 5.8);
+      });
+    }
+
+    function toggleMusic() {
+      const btn = document.getElementById('musicToggleBtn');
+      const lbl = document.getElementById('musicLabel');
+
+      if (!isMusicPlaying) {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.45;
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        isMusicPlaying = true;
+        playAmbientChord();
+        chordInterval = setInterval(playAmbientChord, 5200);
+        btn.classList.add('playing');
+        lbl.innerText = 'Musik: On';
+      } else {
+        isMusicPlaying = false;
+        if (chordInterval) clearInterval(chordInterval);
+        if (audioCtx && audioCtx.state === 'running') audioCtx.suspend();
+        btn.classList.remove('playing');
+        lbl.innerText = 'Musik: Off';
+      }
+    }
+    document.getElementById('musicToggleBtn').addEventListener('click', toggleMusic);
 
     // Helpers
     function genRandomKey(prefix = "ELANG") {
@@ -640,6 +908,8 @@
     document.getElementById('drawerAccountBtn').addEventListener('click', openAuth);
     document.getElementById('closeAuthModal').addEventListener('click', () => authModal.classList.remove('open'));
     document.getElementById('closeAdminModal').addEventListener('click', () => adminModal.classList.remove('open'));
+    authModal.addEventListener('click', (e) => { if (e.target === authModal) authModal.classList.remove('open'); });
+    adminModal.addEventListener('click', (e) => { if (e.target === adminModal) adminModal.classList.remove('open'); });
 
     // Login / Register
     let isRegister = false;
@@ -1201,7 +1471,7 @@
       } catch (e) { msg.className = 'auth-msg'; msg.innerText = 'Gagal: ' + e.message; }
     });
 
-    // Admin Key System (Dengan Reset HWID tanpa cooldown)
+    // Admin Key System (Dengan Reset HWID per-key & Reset All Member tanpa cooldown)
     async function loadAdminKeys() {
       document.getElementById('checkpointUrlIn').value = keySettings.checkpointUrl || '';
       document.getElementById('freeKeyHoursIn').value = keySettings.freeHours || 12;
@@ -1247,6 +1517,35 @@
         });
       } catch (e) { el.innerHTML = `<p style="color:#f87171;font-size:0.82rem;">Gagal: ${e.message}</p>`; }
     }
+
+    // Reset HWID ALL Member (Admin - No Cooldown)
+    document.getElementById('resetAllHwidBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('resetAllHwidBtn');
+      const msg = document.getElementById('keyAdminMsg');
+      if (!confirm('Reset HWID untuk SEMUA member yang sedang terkunci? (Admin tanpa cooldown)')) return;
+      btn.disabled = true;
+      btn.innerText = '⏳ Mereset semua HWID...';
+      try {
+        const snap = await getDocs(collection(db, 'keys'));
+        let count = 0;
+        for (const d of snap.docs) {
+          const data = d.data();
+          if (data.hwid && String(data.hwid).trim() !== '') {
+            await updateDoc(doc(db, 'keys', d.id), { hwid: '' });
+            count++;
+          }
+        }
+        msg.className = 'auth-msg ok';
+        msg.innerText = `Selesai! ${count} HWID member berhasil di-reset.`;
+        loadAdminKeys();
+      } catch (e) {
+        msg.className = 'auth-msg';
+        msg.innerText = 'Gagal reset massal: ' + e.message;
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '🔄 Reset HWID All Member (No Cooldown)';
+      }
+    });
 
     document.getElementById('saveKeySettingsBtn').addEventListener('click', async () => {
       const checkpointUrl = document.getElementById('checkpointUrlIn').value.trim();
@@ -1364,8 +1663,12 @@
     const loadstringText = document.getElementById('loadstringText').innerText;
     copyBtn.addEventListener('click', () => {
       navigator.clipboard.writeText(loadstringText).then(() => {
-        copyBtn.innerText = 'Tersalin!'; copyBtn.style.background = '#0284c7';
-        setTimeout(() => { copyBtn.innerText = 'Copy Script'; copyBtn.style.background = '#10b981'; }, 1800);
+        copyBtn.innerText = '✅ Tersalin!';
+        copyBtn.classList.add('copied');
+        setTimeout(() => {
+          copyBtn.innerText = '📋 Copy Script';
+          copyBtn.classList.remove('copied');
+        }, 1800);
       });
     });
   </script>
