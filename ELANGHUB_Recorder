@@ -595,7 +595,9 @@ if not VALID_SAMPLE_RATES[CFG.SampleRateHz] then
     CFG.SampleRateHz = 60
 end
 CFG.SampleInterval = 1 / CFG.SampleRateHz
-if CFG.ReplayEngine ~= "Relative Surface-Lock" and CFG.ReplayEngine ~= "1:1 Exact Replay (Presisi)" then
+if CFG.ReplayEngine ~= "Relative Surface-Lock"
+    and CFG.ReplayEngine ~= "1:1 Exact Replay (Presisi)"
+    and CFG.ReplayEngine ~= "Smooth Adaptive Replay" then
     CFG.ReplayEngine = "Relative Surface-Lock"
 end
 
@@ -5416,6 +5418,59 @@ local function beginReplay(idx)
             hh.AssemblyLinearVelocity = rawStepVel
             hh.CFrame = exactCF
 
+        -- ENGINE: SMOOTH ADAPTIVE REPLAY
+        -- Independent engine: lightly smooths small grounded corrections while
+        -- preserving large route changes, turns, jumps, and falls.
+        elseif engine == "Smooth Adaptive Replay" then
+            local targetPos = exactCF.Position
+            local previousTarget = ReplayState.lastPos or hh.Position
+            local rawStepVel = (targetPos - previousTarget) / effectiveDt
+            if rawStepVel.Magnitude > 140 then
+                rawStepVel = f.vel * timeScale
+            end
+
+            local moveVec = Vector3.new(rawStepVel.X, 0, rawStepVel.Z)
+            local moveSpd = moveVec.Magnitude
+            local positionError = (targetPos - hh.Position).Magnitude
+            local adaptivePos = targetPos
+
+            -- Do not smooth airborne motion or large corrections: these must
+            -- retain the recorded jump/fall arc and route transitions.
+            if not f.isAir and positionError <= 3.0 then
+                local alpha = 0.86
+                if moveSpd >= 24 then
+                    alpha = 0.94
+                elseif moveSpd <= 2.0 then
+                    alpha = 0.78
+                end
+                local candidate = hh.Position:Lerp(targetPos, alpha)
+                local offset = targetPos - candidate
+                if offset.Magnitude > 0.35 then
+                    candidate = targetPos - offset.Unit * 0.35
+                end
+                adaptivePos = candidate
+            end
+
+            -- Smooth velocity independently from position to reduce tiny
+            -- physics/animation fluctuations without changing recorded timing.
+            local previousVel = ReplayState.smoothVel or Vector3.zero
+            local velocityAlpha = f.isAir and 0.92 or 0.68
+            local smoothVel = previousVel:Lerp(rawStepVel, velocityAlpha)
+            ReplayState.smoothVel = smoothVel
+            ReplayState.lastPos = targetPos
+
+            mm.PlatformStand = false
+            mm.AutoRotate = false
+            mm.WalkSpeed = math.clamp(math.max(moveSpd, recordedWS), 8, 140)
+            ReplayState.overwroteWalkSpeed = true
+            syncAvatarLocomotionAnim(mm, f, moveVec, math.max(moveSpd, recordedWS), allowClimb, stateStr)
+            ReplayState.wasAir = f.isAir == true
+
+            hh.Anchored = false
+            hh.AssemblyAngularVelocity = Vector3.zero
+            hh.AssemblyLinearVelocity = smoothVel
+            hh.CFrame = CFrame.new(adaptivePos) * (exactCF - exactCF.Position)
+
         -- ENGINE 2: Physics Constraint (AlignPosition + Rigid Align 100%)
         elseif isPhysicsConstraintEngine(engine) then
             local isRigidMode = (engine == "2. Physics Constraint (Rigid Align 100%)")
@@ -6382,7 +6437,8 @@ TabPlay:Dropdown({
     Desc = "Semua engine menggunakan animasi bawaan avatar",
     Values = {
         "Relative Surface-Lock",
-        "1:1 Exact Replay (Presisi)"
+        "1:1 Exact Replay (Presisi)",
+        "Smooth Adaptive Replay"
     },
     Value = CFG.ReplayEngine,
     Callback = function(v)
