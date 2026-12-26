@@ -75,13 +75,18 @@
 
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 0.78rem; color: #cbd5e1; margin-bottom: 4px; font-weight: 600; }
-    .field input, .field select {
+    .field input, .field select, .field textarea {
       width: 100%; padding: 9px 12px; border-radius: 8px;
-      border: 1px solid #2d3748; background: #0f131d; color: #fff; outline: none; font-size: 0.88rem;
+      border: 1px solid #2d3748; background: #0f131d; color: #fff; outline: none; font-size: 0.86rem;
     }
+    .field textarea { min-height: 110px; resize: vertical; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.78rem; line-height: 1.4; }
     .btn-primary {
       width: 100%; padding: 10px; border: none; border-radius: 8px;
       background: #0284c7; color: #fff; font-weight: 700; font-size: 0.9rem; cursor: pointer; margin-top: 4px;
+    }
+    .btn-bulk {
+      width: 100%; padding: 10px; border: none; border-radius: 8px;
+      background: #10b981; color: #fff; font-weight: 700; font-size: 0.88rem; cursor: pointer; margin-top: 4px;
     }
     .btn-secondary {
       width: 100%; padding: 9px; border: 1px solid #334155; border-radius: 8px;
@@ -93,6 +98,13 @@
     }
     .auth-msg { font-size: 0.82rem; margin-top: 10px; min-height: 18px; color: #f87171; text-align: center; }
     .auth-msg.ok { color: #10b981; }
+
+    .bulk-box {
+      background: #0f131d; border: 1px dashed #334155; border-radius: 10px;
+      padding: 12px; margin-bottom: 14px;
+    }
+    .bulk-title { font-size: 0.84rem; font-weight: 800; color: #10b981; margin-bottom: 4px; }
+    .bulk-hint { font-size: 0.74rem; color: #94a3b8; margin-bottom: 8px; line-height: 1.4; }
 
     .badge-role { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
     .badge-role.free { background: #1e293b; color: #94a3b8; }
@@ -225,10 +237,10 @@
 
   <!-- Admin Modal (Member + Kelola Map) -->
   <div class="modal-overlay" id="adminModal">
-    <div class="modal" style="max-width:540px;">
+    <div class="modal" style="max-width:560px;">
       <button class="modal-close" id="closeAdminModal">&times;</button>
       <h2>🛠️ Panel Admin</h2>
-      <p class="sub">Kelola member dan tambah/hapus map langsung dari web.</p>
+      <p class="sub">Kelola member dan tambah/hapus map (satuan atau massal).</p>
       <div class="tabs">
         <button class="tab-btn active" id="adminTabMembers">👥 Member</button>
         <button class="tab-btn" id="adminTabMaps">🗺️ Kelola Map</button>
@@ -241,18 +253,41 @@
 
       <!-- Tab Kelola Map -->
       <div id="adminMapsView" style="display:none;">
-        <div class="field"><label>Nama Map</label><input id="mapNameIn" placeholder="[CHRISTMAS]_VERON_OBSTACLE" /></div>
-        <div class="field"><label>Path / URL File JSON (GitHub / Releases)</label><input id="mapFileIn" placeholder="maps/nama_file.json atau https://..." /></div>
-        <div style="display:flex;gap:10px;">
-          <div class="field" style="flex:1;"><label>Roblox Place ID (Opsional)</label><input id="mapPlaceIn" type="number" placeholder="116241612761372" /></div>
-          <div class="field" style="width:120px;"><label>Akses</label>
-            <select id="mapTierIn">
+        <!-- Import Massal dari GitHub Releases -->
+        <div class="bulk-box">
+          <div class="bulk-title">⚡ Import Massal (GitHub Releases)</div>
+          <div class="bulk-hint">
+            Tempel <b>banyak link</b> `releases/download/maps-v1/...` atau cukup <b>nama filenya</b> (1 baris = 1 map). Place ID & Nama Map akan terisi otomatis!
+          </div>
+          <div class="field">
+            <textarea id="bulkInput" placeholder="https://github.com/HanzoProk/Recorder/releases/download/maps-v1/101422882971972__101422882971972_-_FREE_AVA.json&#10;137703439544603__137703439544603_-_NEW_NUSA_OBSTACLE.json"></textarea>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="bulkTierIn" style="width:120px;padding:9px;border-radius:8px;border:1px solid #2d3748;background:#0f131d;color:#fff;font-size:0.84rem;">
               <option value="free">FREE</option>
               <option value="vip">VIP</option>
             </select>
+            <button class="btn-bulk" id="bulkImportBtn" style="margin-top:0;">🚀 Import Semua Baris</button>
           </div>
         </div>
-        <button class="btn-primary" id="addMapBtn">+ Simpan Map ke Web</button>
+
+        <!-- Tambah Satuan -->
+        <details style="margin-bottom:10px;">
+          <summary style="cursor:pointer;font-size:0.84rem;font-weight:700;color:#38bdf8;margin-bottom:10px;">+ Tambah Map Satuan (Manual)</summary>
+          <div class="field"><label>Nama Map</label><input id="mapNameIn" placeholder="[CHRISTMAS]_VERON_OBSTACLE" /></div>
+          <div class="field"><label>Path / URL File JSON</label><input id="mapFileIn" placeholder="https://github.com/HanzoProk/Recorder/releases/download/maps-v1/..." /></div>
+          <div style="display:flex;gap:10px;">
+            <div class="field" style="flex:1;"><label>Roblox Place ID</label><input id="mapPlaceIn" type="number" placeholder="116241612761372" /></div>
+            <div class="field" style="width:110px;"><label>Akses</label>
+              <select id="mapTierIn">
+                <option value="free">FREE</option>
+                <option value="vip">VIP</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn-primary" id="addMapBtn">+ Simpan Map ke Web</button>
+        </details>
+
         <button class="btn-secondary" id="importIndexBtn">⬇️ Import Map dari index.json</button>
         <div class="auth-msg" id="mapAdminMsg"></div>
         <hr style="border:none;border-top:1px solid #1e293b;margin:14px 0;" />
@@ -346,10 +381,11 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // ============================================================
-    // PENGATURAN MUDAH (Ganti link WA/Discord kamu di baris bawah)
+    // PENGATURAN MUDAH
     // ============================================================
     const ADMIN_EMAIL = "gamerswact12@gmail.com";
-    const ORDER_URL = "https://wa.me/6285283568117?text=Halo%20Admin,%20saya%20mau%20order%20VIP%20ELANG%20HUB";
+    const RELEASE_BASE = "https://github.com/HanzoProk/Recorder/releases/download/maps-v1/";
+    const ORDER_URL = "https://wa.me/6281234567890?text=Halo%20Admin,%20saya%20mau%20order%20VIP%20ELANG%20HUB";
     // ============================================================
 
     document.getElementById('orderBtn').href = ORDER_URL;
@@ -367,8 +403,27 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let currentRole = "guest"; // guest | free | vip | admin
+    let currentRole = "guest";
     let allMaps = [];
+
+    // Helper: Parse nama file Roblox menjadi { name, file, placeId }
+    function parseReleaseLine(raw) {
+      const clean = raw.trim();
+      if (!clean) return null;
+      const isUrl = /^https?:\/\//i.test(clean);
+      const fileUrl = isUrl ? clean : (RELEASE_BASE + encodeURIComponent(clean));
+      let fileName = isUrl ? decodeURIComponent(clean.split('/').pop().split('?')[0]) : clean;
+      fileName = fileName.replace(/\.json$/i, '');
+
+      const idMatch = fileName.match(/^(\d{6,})/);
+      const placeId = idMatch ? Number(idMatch[1]) : null;
+
+      // Rapikan nama: hapus awalan "12345__12345_-_" jika ada
+      let niceName = fileName.replace(/^\d+__\d+_-?_?/, '').replace(/^[-_\s]+/, '').replace(/_/g, ' ').trim();
+      if (!niceName) niceName = fileName;
+
+      return { name: niceName, file: fileUrl, placeId };
+    }
 
     // Drawer & Modal
     const drawer = document.getElementById('drawer');
@@ -456,7 +511,7 @@
       renderMaps(allMaps);
     });
 
-    // Render Maps (dengan Kunci VIP)
+    // Render Maps
     const grid = document.getElementById('grid');
     const search = document.getElementById('search');
     const totalMaps = document.getElementById('totalMaps');
@@ -553,7 +608,7 @@
       el.innerHTML = '<p style="color:#94a3b8;font-size:0.82rem;text-align:center;">Memuat map...</p>';
       try {
         const snap = await getDocs(collection(db, 'maps'));
-        el.innerHTML = snap.empty ? '<p style="color:#94a3b8;font-size:0.82rem;text-align:center;">Database maps kosong. Klik Import atau tambah manual.</p>' : '';
+        el.innerHTML = snap.empty ? '<p style="color:#94a3b8;font-size:0.82rem;text-align:center;">Database maps kosong.</p>' : '';
         snap.forEach(d => {
           const m = d.data();
           const tier = m.tier || 'free';
@@ -577,6 +632,48 @@
       } catch (e) { el.innerHTML = `<p style="color:#f87171;font-size:0.82rem;">Gagal: ${e.message}</p>`; }
     }
 
+    // Import Massal Button
+    document.getElementById('bulkImportBtn').addEventListener('click', async () => {
+      const raw = document.getElementById('bulkInput').value;
+      const tier = document.getElementById('bulkTierIn').value;
+      const msg = document.getElementById('mapAdminMsg');
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+      if (lines.length === 0) {
+        msg.className = 'auth-msg'; msg.innerText = 'Tempel minimal 1 link atau nama file JSON.';
+        return;
+      }
+
+      const btn = document.getElementById('bulkImportBtn');
+      btn.disabled = true;
+      msg.className = 'auth-msg ok'; msg.innerText = 'Memproses import...';
+
+      try {
+        const existingSnap = await getDocs(collection(db, 'maps'));
+        const existingFiles = new Set(existingSnap.docs.map(d => (d.data().file || '').toLowerCase()));
+
+        let added = 0, skipped = 0;
+        for (const line of lines) {
+          const parsed = parseReleaseLine(line);
+          if (!parsed) continue;
+          if (existingFiles.has(parsed.file.toLowerCase())) { skipped++; continue; }
+          await addDoc(collection(db, 'maps'), { ...parsed, tier, createdAt: Date.now() });
+          existingFiles.add(parsed.file.toLowerCase());
+          added++;
+        }
+
+        document.getElementById('bulkInput').value = '';
+        msg.className = 'auth-msg ok';
+        msg.innerText = `Selesai! ${added} map ditambah${skipped ? `, ${skipped} duplikat dilewati` : ''}.`;
+        loadAdminMaps(); loadMaps();
+      } catch (e) {
+        msg.className = 'auth-msg'; msg.innerText = 'Gagal import massal: ' + e.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Tambah Satuan
     document.getElementById('addMapBtn').addEventListener('click', async () => {
       const name = document.getElementById('mapNameIn').value.trim();
       const file = document.getElementById('mapFileIn').value.trim();
