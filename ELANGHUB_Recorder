@@ -6854,9 +6854,9 @@ TabMisc:Slider({
 })
 
 
--- ---------- TAB 6: CLOUD MAPS (GITHUB RELEASES maps-v1) ----------
+-- ---------- TAB 6: CLOUD MAPS (FIRESTORE + VIP LOCK) ----------
 do
-TabCloud:Section({ Title = "Cloud Maps (GitHub Releases • maps-v1)" })
+TabCloud:Section({ Title = "Cloud Maps (Sinkron Web • Auto-Lock VIP)" })
 
 local CloudMaps = {
     list = {},
@@ -6864,24 +6864,20 @@ local CloudMaps = {
     selectedLabel = nil,
 }
 
-local function _cleanCloudName(fileName)
-    local name = fileName:gsub("%.json$", "")
-    local placeId = tonumber(name:match("^(%d+)"))
-    name = name:gsub("^%d+__%d+_%-?_?", "")
-    name = name:gsub("^[-_%s]+", "")
-    name = name:gsub("_", " ")
-    if name == "" then name = fileName end
-    return name, placeId
+local function _isVipUser()
+    local env = (type(getgenv) == "function" and getgenv()) or _G
+    local kt = tostring(env.ElangHubKeyType or "free"):lower()
+    return kt == "vip" or kt == "admin"
 end
 
 UI.CloudStatusParagraph = TabCloud:Paragraph({
     Title = "Status Cloud: Menunggu Refresh",
-    Desc = "Otomatis mengambil semua file .json dari Release maps-v1 (tanpa index.json)",
+    Desc = "Akses Key Kamu: " .. (_isVipUser() and "👑 VIP (Semua Map Terbuka)" or "FREE (Map VIP Terkunci)"),
 })
 
 UI.CloudDropdown = TabCloud:Dropdown({
-    Title = "Daftar Map Cloud (GitHub Releases)",
-    Desc = "Pilih map yang ingin diunduh & langsung siap di-Play",
+    Title = "Daftar Map Cloud (Sinkron Web)",
+    Desc = "Map [VIP] hanya bisa diunduh oleh pengguna VIP Key",
     Values = { "Belum dimuat — klik Refresh" },
     Value = "Belum dimuat — klik Refresh",
     Callback = function(v)
@@ -6894,14 +6890,16 @@ UI.CloudDropdown = TabCloud:Dropdown({
 })
 
 local function refreshCloudMapsList(silent)
-    local raw = _EH_SYS.httpGet(_EH_SYS.CFG.RELEASE_API)
+    local url = ("https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents/maps?key=%s&pageSize=300")
+        :format(_EH_SYS.CFG.PROJECT_ID, _EH_SYS.CFG.API_KEY)
+    local raw = _EH_SYS.httpGet(url)
     if not raw then
-        if not silent then notify("Cloud Maps", "Gagal mengambil daftar map dari GitHub Releases.", "x-circle") end
+        if not silent then notify("Cloud Maps", "Gagal mengambil daftar map dari Firestore.", "x-circle") end
         return
     end
     local ok, data = pcall(function() return HttpService:JSONDecode(raw) end)
-    if not ok or type(data) ~= "table" or type(data.assets) ~= "table" then
-        if not silent then notify("Cloud Maps", "Format data Release tidak valid.", "x-circle") end
+    if not ok or type(data) ~= "table" or type(data.documents) ~= "table" then
+        if not silent then notify("Cloud Maps", "Format data Firestore tidak valid / kosong.", "x-circle") end
         return
     end
 
@@ -6909,16 +6907,29 @@ local function refreshCloudMapsList(silent)
     table.clear(CloudMaps.byLabel)
     local labels = {}
 
-    for _, asset in ipairs(data.assets) do
-        local fname = asset.name or ""
-        if fname:lower():match("%.json$") then
-            local niceName, placeId = _cleanCloudName(fname)
-            local label = placeId and string.format("%s [%d]", niceName, placeId) or niceName
+    for _, doc in ipairs(data.documents) do
+        local f = doc.fields
+        if f and f.file and f.file.stringValue then
+            local niceName = (f.name and f.name.stringValue) or "Unnamed Map"
+            local fileUrl = f.file.stringValue
+            local tier = ((f.tier and f.tier.stringValue) or "free"):lower()
+            local placeId = nil
+            if f.placeId and f.placeId.integerValue then
+                placeId = tonumber(f.placeId.integerValue)
+            elseif f.placeId and f.placeId.doubleValue then
+                placeId = tonumber(f.placeId.doubleValue)
+            end
+
+            local tag = (tier == "vip") and "🔒 [VIP]" or "[FREE]"
+            local label = placeId
+                and string.format("%s %s [%d]", tag, niceName, placeId)
+                or string.format("%s %s", tag, niceName)
+
             local entry = {
                 name = niceName,
-                file = fname,
-                url = asset.browser_download_url,
+                url = fileUrl,
                 placeId = placeId,
+                tier = tier,
                 label = label,
             }
             CloudMaps.list[#CloudMaps.list + 1] = entry
@@ -6928,7 +6939,7 @@ local function refreshCloudMapsList(silent)
     end
 
     if #labels == 0 then
-        labels[1] = "Belum ada map .json di maps-v1"
+        labels[1] = "Belum ada map di database"
     else
         CloudMaps.selectedLabel = labels[1]
     end
@@ -6942,18 +6953,18 @@ local function refreshCloudMapsList(silent)
     end)
 
     pcall(function()
-        UI.CloudStatusParagraph:SetTitle("Status Cloud: " .. tostring(#CloudMaps.list) .. " Map Terdeteksi")
-        UI.CloudStatusParagraph:SetDesc("Sumber: GitHub Releases HanzoProk/Recorder (maps-v1)")
+        UI.CloudStatusParagraph:SetTitle("Status Cloud: " .. tostring(#CloudMaps.list) .. " Map Tersedia")
+        UI.CloudStatusParagraph:SetDesc("Akses Key: " .. (_isVipUser() and "👑 VIP (Semua Map)" or "FREE (Map VIP Terkunci)"))
     end)
 
     if not silent then
-        notify("Cloud Maps", tostring(#CloudMaps.list) .. " map berhasil dimuat!", "cloud-download")
+        notify("Cloud Maps", tostring(#CloudMaps.list) .. " map berhasil disinkronkan!", "cloud-download")
     end
 end
 
 TabCloud:Button({
     Title = "Refresh Daftar Map Cloud",
-    Desc = "Ambil daftar map terbaru langsung dari GitHub Releases (maps-v1)",
+    Desc = "Sinkron daftar map & status VIP/FREE terbaru dari Web",
     Callback = function()
         refreshCloudMapsList(false)
     end
@@ -6968,6 +6979,13 @@ TabCloud:Button({
             notify("Cloud Maps", "Pilih salah satu map terlebih dahulu.", "alert-circle")
             return
         end
+
+        -- PROTEKSI VIP IN-GAME
+        if entry.tier == "vip" and not _isVipUser() then
+            notify("🔒 Khusus VIP", "Map ini khusus VIP Key! Upgrade ke VIP di web ELANG HUB.", "lock")
+            return
+        end
+
         notify("Mengunduh...", entry.name, "download")
         local raw = _EH_SYS.httpGet(entry.url)
         if not raw then
