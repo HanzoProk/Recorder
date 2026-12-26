@@ -9,6 +9,19 @@
     html { scroll-behavior: smooth; }
     body { background: #0a0c12; color: #f1f5f9; min-height: 100vh; overflow-x: hidden; }
 
+    /* Server Status Banner */
+    .status-banner {
+      background: linear-gradient(90deg, #0f172a, #162033, #0f172a);
+      border-bottom: 1px solid #1e293b;
+      text-align: center;
+      padding: 7px 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #a5f3fc;
+      display: none;
+    }
+    .status-banner.show { display: block; }
+
     /* Navbar */
     .navbar {
       position: sticky; top: 0; z-index: 100;
@@ -25,7 +38,9 @@
       background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
       padding: 7px 14px; border-radius: 99px; font-size: 0.82rem; font-weight: 700;
       cursor: pointer; transition: 0.2s; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px;
     }
+    .auth-pill img { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; }
     .auth-pill.vip { background: rgba(56, 189, 248, 0.15); border-color: #38bdf8; color: #38bdf8; }
     .auth-pill.admin { background: rgba(245, 158, 11, 0.15); border-color: #f59e0b; color: #fbbf24; }
     .hamburger {
@@ -62,36 +77,36 @@
     .modal-overlay.open { display: flex; }
     .modal {
       background: #131824; border: 1px solid #263145; border-radius: 16px;
-      width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
-      padding: 24px; position: relative;
+      width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto;
+      padding: 22px; position: relative;
     }
     .modal-close { position: absolute; top: 14px; right: 16px; background: none; border: none; color: #94a3b8; font-size: 1.5rem; cursor: pointer; }
     .modal h2 { font-size: 1.25rem; font-weight: 800; margin-bottom: 6px; }
-    .modal p.sub { font-size: 0.85rem; color: #94a3b8; margin-bottom: 16px; }
+    .modal p.sub { font-size: 0.84rem; color: #94a3b8; margin-bottom: 14px; }
 
-    .tabs { display: flex; gap: 6px; background: #0f131d; padding: 4px; border-radius: 8px; margin-bottom: 16px; }
-    .tab-btn { flex: 1; padding: 8px 6px; border: none; border-radius: 6px; background: none; color: #94a3b8; font-weight: 700; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
+    .tabs { display: flex; gap: 4px; background: #0f131d; padding: 4px; border-radius: 8px; margin-bottom: 14px; overflow-x: auto; }
+    .tab-btn { flex: 1; padding: 8px 6px; border: none; border-radius: 6px; background: none; color: #94a3b8; font-weight: 700; font-size: 0.76rem; cursor: pointer; white-space: nowrap; }
     .tab-btn.active { background: #1e293b; color: #38bdf8; }
 
     .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 0.78rem; color: #cbd5e1; margin-bottom: 4px; font-weight: 600; }
+    .field label { display: block; font-size: 0.76rem; color: #cbd5e1; margin-bottom: 4px; font-weight: 600; }
     .field input, .field select, .field textarea {
       width: 100%; padding: 9px 12px; border-radius: 8px;
-      border: 1px solid #2d3748; background: #0f131d; color: #fff; outline: none; font-size: 0.86rem;
+      border: 1px solid #2d3748; background: #0f131d; color: #fff; outline: none; font-size: 0.85rem;
     }
-    .field textarea { min-height: 85px; resize: vertical; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.78rem; line-height: 1.4; }
+    .field textarea { min-height: 80px; resize: vertical; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.78rem; line-height: 1.4; }
     .btn-primary {
       width: 100%; padding: 10px; border: none; border-radius: 8px;
-      background: #0284c7; color: #fff; font-weight: 700; font-size: 0.9rem; cursor: pointer; margin-top: 4px;
+      background: #0284c7; color: #fff; font-weight: 700; font-size: 0.88rem; cursor: pointer; margin-top: 4px;
     }
     .btn-sync {
       width: 100%; padding: 11px; border: none; border-radius: 8px;
       background: linear-gradient(90deg, #0284c7, #10b981); color: #fff;
-      font-weight: 800; font-size: 0.9rem; cursor: pointer;
+      font-weight: 800; font-size: 0.88rem; cursor: pointer;
     }
     .btn-bulk {
       width: 100%; padding: 10px; border: none; border-radius: 8px;
-      background: #10b981; color: #fff; font-weight: 700; font-size: 0.88rem; cursor: pointer; margin-top: 4px;
+      background: #10b981; color: #fff; font-weight: 700; font-size: 0.86rem; cursor: pointer; margin-top: 4px;
     }
     .btn-secondary {
       width: 100%; padding: 9px; border: 1px solid #334155; border-radius: 8px;
@@ -101,30 +116,59 @@
       width: 100%; padding: 10px; border: 1px solid #ef4444; border-radius: 8px;
       background: rgba(239, 68, 68, 0.1); color: #f87171; font-weight: 700; cursor: pointer; margin-top: 10px;
     }
-    .auth-msg { font-size: 0.82rem; margin-top: 10px; min-height: 18px; color: #f87171; text-align: center; }
+    .auth-msg { font-size: 0.8rem; margin-top: 8px; min-height: 16px; color: #f87171; text-align: center; }
     .auth-msg.ok { color: #10b981; }
+
+    /* Profile Card inside Account Modal */
+    .profile-head {
+      display: flex; align-items: center; gap: 14px;
+      background: #0f131d; border: 1px solid #1e293b; border-radius: 12px;
+      padding: 14px; margin-bottom: 12px;
+    }
+    .profile-avatar {
+      width: 58px; height: 58px; border-radius: 50%; object-fit: cover;
+      border: 2px solid #38bdf8; background: #1e293b; flex-shrink: 0;
+    }
+    .profile-meta { flex: 1; min-width: 0; }
+    .profile-name { font-size: 1rem; font-weight: 800; color: #f8fafc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .profile-email { font-size: 0.76rem; color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 4px; }
+
+    .key-status-box {
+      background: #0f131d; border: 1px solid #263145; border-radius: 12px;
+      padding: 12px; margin-bottom: 12px;
+    }
+    .key-status-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.82rem; margin-bottom: 6px; }
+    .key-code-pill {
+      font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.78rem;
+      background: #1e293b; color: #a5f3fc; padding: 5px 10px; border-radius: 6px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px;
+    }
+    .countdown-text { font-weight: 800; color: #10b981; font-size: 0.82rem; }
+    .countdown-text.warn { color: #fbbf24; }
+    .countdown-text.exp { color: #f87171; }
 
     .bulk-box {
       background: #0f131d; border: 1px solid #263145; border-radius: 10px;
       padding: 12px; margin-bottom: 12px;
     }
-    .bulk-title { font-size: 0.85rem; font-weight: 800; color: #38bdf8; margin-bottom: 6px; }
-    .bulk-hint { font-size: 0.75rem; color: #94a3b8; margin-bottom: 10px; line-height: 1.4; }
+    .bulk-title { font-size: 0.84rem; font-weight: 800; color: #38bdf8; margin-bottom: 6px; }
+    .bulk-hint { font-size: 0.73rem; color: #94a3b8; margin-bottom: 8px; line-height: 1.4; }
 
-    .badge-role { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
+    .badge-role { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; }
     .badge-role.free { background: #1e293b; color: #94a3b8; }
     .badge-role.vip { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
     .badge-role.admin { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
 
     .row-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 12px; background: #0f131d; border: 1px solid #1e293b;
-      border-radius: 8px; margin-bottom: 8px; font-size: 0.82rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 9px 10px; background: #0f131d; border: 1px solid #1e293b;
+      border-radius: 8px; margin-bottom: 7px; font-size: 0.78rem;
     }
     .row-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e2e8f0; flex: 1; }
-    .btn-mini { padding: 5px 9px; border: none; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .btn-mini { padding: 4px 8px; border: none; border-radius: 6px; font-size: 0.7rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .btn-mini.vip { background: #0284c7; color: #fff; }
     .btn-mini.free { background: #334155; color: #e2e8f0; }
+    .btn-mini.ok { background: #10b981; color: #fff; }
     .btn-mini.del { background: rgba(239, 68, 68, 0.2); color: #f87171; }
 
     /* Sections */
@@ -134,16 +178,24 @@
     .section-title { text-align: center; font-size: 1.65rem; font-weight: 800; margin-bottom: 8px; }
     .section-sub { text-align: center; color: #94a3b8; font-size: 0.92rem; margin-bottom: 28px; }
 
-    .hero { text-align: center; padding: 64px 0 48px; }
+    .hero { text-align: center; padding: 56px 0 44px; }
     .badge { display: inline-block; background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); padding: 5px 14px; border-radius: 99px; font-size: 0.8rem; font-weight: 700; margin-bottom: 16px; }
     .hero h1 { font-size: 2.2rem; font-weight: 900; margin-bottom: 12px; background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .hero p { color: #94a3b8; max-width: 560px; margin: 0 auto 26px; font-size: 0.98rem; line-height: 1.5; }
+    .hero p { color: #94a3b8; max-width: 560px; margin: 0 auto 24px; font-size: 0.98rem; line-height: 1.5; }
 
-    .script-box { background: #131824; border: 1px solid #263145; border-radius: 12px; padding: 12px 14px; margin: 0 auto 18px; max-width: 680px; display: flex; gap: 10px; align-items: center; }
+    .script-box { background: #131824; border: 1px solid #263145; border-radius: 12px; padding: 12px 14px; margin: 0 auto 14px; max-width: 680px; display: flex; gap: 10px; align-items: center; }
     .script-code { flex: 1; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.8rem; color: #a5f3fc; overflow-x: auto; white-space: nowrap; text-align: left; }
     .copy-btn { background: #10b981; color: #fff; border: none; border-radius: 8px; padding: 9px 16px; font-size: 0.85rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
-    .stats-row { display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; margin-top: 28px; }
+    .hero-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+    .hero-btn {
+      padding: 10px 18px; border-radius: 10px; font-size: 0.86rem; font-weight: 700;
+      text-decoration: none; border: none; cursor: pointer; transition: 0.2s;
+    }
+    .hero-btn.free-key { background: #1e293b; color: #a5f3fc; border: 1px solid #334155; }
+    .hero-btn.vip-cta { background: #38bdf8; color: #0a0c12; }
+
+    .stats-row { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; margin-top: 10px; }
     .stat-item { background: #111622; border: 1px solid #1f293b; border-radius: 10px; padding: 12px 22px; min-width: 120px; }
     .stat-val { font-size: 1.3rem; font-weight: 800; color: #38bdf8; }
     .stat-lbl { font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }
@@ -177,7 +229,6 @@
     .price-val span { font-size: 0.85rem; color: #94a3b8; font-weight: 600; }
     .price-list { list-style: none; margin-bottom: 22px; flex: 1; display: flex; flex-direction: column; gap: 9px; font-size: 0.88rem; color: #cbd5e1; }
     .price-list li::before { content: "✓ "; color: #10b981; font-weight: 800; }
-
     .order-btns { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn-price {
       flex: 1; min-width: 110px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -191,6 +242,9 @@
   </style>
 </head>
 <body>
+
+  <!-- Server Status Banner -->
+  <div class="status-banner" id="statusBanner"></div>
 
   <!-- Navbar -->
   <header class="navbar">
@@ -214,17 +268,19 @@
     <a href="#maps" class="nav-link">🗺️ List Map Cloud</a>
     <a href="#fitur" class="nav-link">⚡ Fitur Script</a>
     <a href="#harga" class="nav-link">💎 Harga & Paket</a>
-    <button class="drawer-btn" id="drawerAccountBtn">👤 Login / Akun Member</button>
+    <button class="drawer-btn" id="drawerAccountBtn">👤 Profil / Akun Member</button>
     <button class="drawer-btn" id="drawerAdminBtn" style="display:none;color:#fbbf24;">🛠️ Panel Admin</button>
   </nav>
 
-  <!-- Auth / Account Modal -->
+  <!-- Auth / Member Profile Modal -->
   <div class="modal-overlay" id="authModal">
     <div class="modal">
       <button class="modal-close" id="closeAuthModal">&times;</button>
+
+      <!-- Form Login/Register -->
       <div id="authFormView">
         <h2>Akun ELANG HUB</h2>
-        <p class="sub">Masuk atau daftar untuk akses map VIP & status member.</p>
+        <p class="sub">Masuk atau daftar untuk kelola profil, ambil Free Key, & akses VIP.</p>
         <div class="tabs">
           <button class="tab-btn active" id="tabLogin">Login</button>
           <button class="tab-btn" id="tabRegister">Daftar Baru</button>
@@ -235,29 +291,73 @@
         <div class="auth-msg" id="authMsg"></div>
       </div>
 
+      <!-- Dashboard Member Profile -->
       <div id="accountView" style="display:none;">
-        <h2>Dashboard Member</h2>
-        <p class="sub" id="accEmail"></p>
-        <div style="background:#0f131d;border:1px solid #1e293b;border-radius:10px;padding:14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:0.88rem;color:#cbd5e1;">Status Akun</span>
-          <span class="badge-role free" id="accRoleBadge">FREE</span>
+        <h2>👤 Profil Member</h2>
+        <div class="profile-head">
+          <img id="accAvatarImg" class="profile-avatar" src="https://api.dicebear.com/7.x/bottts/svg?seed=ElangHub" alt="Avatar" />
+          <div class="profile-meta">
+            <div class="profile-name" id="accDisplayName">Member</div>
+            <div class="profile-email" id="accEmail"></div>
+            <span class="badge-role free" id="accRoleBadge">FREE</span>
+          </div>
         </div>
+
+        <!-- Status & Durasi Key Aktif -->
+        <div class="key-status-box">
+          <div class="key-status-row">
+            <span style="color:#cbd5e1;font-weight:700;">🔑 Status Key Aktif</span>
+            <span class="countdown-text" id="accKeyCountdown">Tidak ada key aktif</span>
+          </div>
+          <div id="accActiveKeyWrap" style="display:none;">
+            <div class="key-code-pill">
+              <span id="accActiveKeyText">ELANG-...</span>
+              <button class="btn-mini vip" id="copyActiveKeyBtn">Salin</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <button class="btn-secondary" id="claimFreeKeyBtn" style="margin-top:0;flex:1;">🎁 Ambil Free Key (12 Jam)</button>
+          </div>
+          <div class="auth-msg" id="freeKeyMsg" style="margin-top:6px;"></div>
+        </div>
+
+        <!-- Redeem Key -->
+        <div class="bulk-box">
+          <div class="bulk-title">🎫 Tukar / Redeem Key</div>
+          <div style="display:flex;gap:6px;">
+            <input id="redeemKeyIn" placeholder="ELANG-XXXX-XXXX" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid #2d3748;background:#131824;color:#fff;font-size:0.84rem;" />
+            <button class="btn-mini ok" id="redeemKeyBtn" style="padding:0 14px;font-size:0.8rem;">Pakai</button>
+          </div>
+          <div class="auth-msg" id="redeemMsg" style="margin-top:6px;"></div>
+        </div>
+
+        <!-- Edit Profile -->
+        <details style="margin-bottom:10px;">
+          <summary style="cursor:pointer;font-size:0.84rem;font-weight:700;color:#38bdf8;margin-bottom:8px;">✏️ Edit Profil (Nama & Foto)</summary>
+          <div class="field"><label>Nama Tampilan (Display Name)</label><input id="editNameIn" placeholder="Nama keren kamu" /></div>
+          <div class="field"><label>URL Foto Profil (opsional)</label><input id="editAvatarUrlIn" placeholder="https://.../foto.jpg" /></div>
+          <div class="field"><label>Atau Upload Foto dari HP (auto-kompres)</label><input type="file" id="editAvatarFileIn" accept="image/*" style="padding:6px;" /></div>
+          <button class="btn-primary" id="saveProfileBtn">Simpan Profil</button>
+          <div class="auth-msg" id="profileMsg"></div>
+        </details>
+
         <button class="btn-primary" id="openAdminFromAcc" style="display:none;background:#d97706;">🛠️ Buka Panel Admin</button>
         <button class="btn-danger" id="logoutBtn">Logout</button>
       </div>
     </div>
   </div>
 
-  <!-- Admin Modal (3 Tab: Member, Map, Harga & Kontak) -->
+  <!-- Admin Modal (4 Tab) -->
   <div class="modal-overlay" id="adminModal">
-    <div class="modal" style="max-width:560px;">
+    <div class="modal" style="max-width:580px;">
       <button class="modal-close" id="closeAdminModal">&times;</button>
       <h2>🛠️ Panel Admin</h2>
-      <p class="sub">Kelola member, sinkron map, harga paket, serta link WA & Discord.</p>
+      <p class="sub">Kelola member, map, harga, kontak, banner & sistem key.</p>
       <div class="tabs">
         <button class="tab-btn active" id="adminTabMembers">👥 Member</button>
         <button class="tab-btn" id="adminTabMaps">🗺️ Map</button>
-        <button class="tab-btn" id="adminTabPricing">💎 Harga & Kontak</button>
+        <button class="tab-btn" id="adminTabPricing">💎 Harga</button>
+        <button class="tab-btn" id="adminTabKeys">🔑 Key</button>
       </div>
 
       <!-- Tab Member -->
@@ -272,75 +372,101 @@
           <div class="bulk-hint">Tarik semua file <b>.json</b> langsung dari release <b>maps-v1</b> tanpa copy-paste.</div>
           <div style="display:flex;gap:8px;align-items:center;">
             <select id="syncTierIn" style="width:110px;padding:10px;border-radius:8px;border:1px solid #2d3748;background:#0f131d;color:#fff;font-size:0.84rem;">
-              <option value="free">FREE</option>
-              <option value="vip">VIP</option>
+              <option value="free">FREE</option><option value="vip">VIP</option>
             </select>
             <button class="btn-sync" id="syncReleaseBtn">🔄 Sinkron Semua Map</button>
           </div>
         </div>
-
         <details style="margin-bottom:10px;">
-          <summary style="cursor:pointer;font-size:0.84rem;font-weight:700;color:#10b981;margin-bottom:8px;">⚡ Import Massal Manual (Paste Link/Nama File)</summary>
+          <summary style="cursor:pointer;font-size:0.84rem;font-weight:700;color:#10b981;margin-bottom:8px;">⚡ Import Massal Manual</summary>
           <div class="field"><textarea id="bulkInput" placeholder="Tempel banyak link atau nama file .json (1 baris = 1 map)"></textarea></div>
           <div style="display:flex;gap:8px;align-items:center;">
             <select id="bulkTierIn" style="width:110px;padding:9px;border-radius:8px;border:1px solid #2d3748;background:#0f131d;color:#fff;font-size:0.84rem;">
-              <option value="free">FREE</option>
-              <option value="vip">VIP</option>
+              <option value="free">FREE</option><option value="vip">VIP</option>
             </select>
             <button class="btn-bulk" id="bulkImportBtn" style="margin-top:0;">🚀 Import Semua Baris</button>
           </div>
         </details>
-
         <details style="margin-bottom:10px;">
-          <summary style="cursor:pointer;font-size:0.84rem;font-weight:700;color:#38bdf8;margin-bottom:8px;">+ Tambah Map Satuan (Manual)</summary>
+          <summary style="cursor:pointer;font-size:0.84rem;font-weight:700;color:#38bdf8;margin-bottom:8px;">+ Tambah Map Satuan</summary>
           <div class="field"><label>Nama Map</label><input id="mapNameIn" placeholder="[CHRISTMAS]_VERON_OBSTACLE" /></div>
           <div class="field"><label>Path / URL File JSON</label><input id="mapFileIn" placeholder="https://github.com/HanzoProk/Recorder/releases/download/maps-v1/..." /></div>
           <div style="display:flex;gap:10px;">
             <div class="field" style="flex:1;"><label>Roblox Place ID</label><input id="mapPlaceIn" type="number" placeholder="116241612761372" /></div>
-            <div class="field" style="width:110px;"><label>Akses</label>
-              <select id="mapTierIn"><option value="free">FREE</option><option value="vip">VIP</option></select>
-            </div>
+            <div class="field" style="width:110px;"><label>Akses</label><select id="mapTierIn"><option value="free">FREE</option><option value="vip">VIP</option></select></div>
           </div>
-          <button class="btn-primary" id="addMapBtn">+ Simpan Map ke Web</button>
+          <button class="btn-primary" id="addMapBtn">+ Simpan Map</button>
         </details>
-
         <button class="btn-secondary" id="importIndexBtn">⬇️ Import Map dari index.json</button>
         <div class="auth-msg" id="mapAdminMsg"></div>
-        <hr style="border:none;border-top:1px solid #1e293b;margin:14px 0;" />
+        <hr style="border:none;border-top:1px solid #1e293b;margin:12px 0;" />
         <div id="adminMapList" style="max-height:240px;overflow-y:auto;"></div>
       </div>
 
-      <!-- Tab Harga & Kontak (WA + Discord) -->
+      <!-- Tab Harga, Kontak & Banner -->
       <div id="adminPricingView" style="display:none;">
-        <!-- Link WA & Discord -->
         <div class="bulk-box">
-          <div class="bulk-title">🔗 Link Order (WhatsApp & Discord)</div>
+          <div class="bulk-title">📢 Banner Status Server & Kontak</div>
+          <div class="field"><label>Teks Banner Atas (kosongkan jika disembunyikan)</label><input id="bannerTextIn" placeholder="🟢 Script v2.9.4 Undetected & Lancar!" /></div>
           <div class="field"><label>Link WhatsApp</label><input id="waUrlIn" placeholder="https://wa.me/6281234567890?text=Halo%20Admin" /></div>
           <div class="field"><label>Link Discord</label><input id="dcUrlIn" placeholder="https://discord.gg/xxxx" /></div>
-          <button class="btn-primary" id="saveContactBtn">Simpan Link Kontak</button>
+          <button class="btn-primary" id="saveContactBtn">Simpan Banner & Kontak</button>
         </div>
-
-        <!-- Tambah / Edit Paket Harga -->
         <div class="bulk-box">
           <div class="bulk-title" id="planFormTitle">+ Tambah Paket Harga Baru</div>
           <input type="hidden" id="editPlanId" />
           <div class="field"><label>Nama Paket</label><input id="planNameIn" placeholder="VIP / Request Map" /></div>
           <div style="display:flex;gap:8px;">
             <div class="field" style="flex:1;"><label>Harga</label><input id="planPriceIn" placeholder="Rp 15.000" /></div>
-            <div class="field" style="flex:1;"><label>Keterangan Durasi</label><input id="planPeriodIn" placeholder="/ mulai atau / bulan" /></div>
+            <div class="field" style="flex:1;"><label>Durasi</label><input id="planPeriodIn" placeholder="/ mulai atau / bulan" /></div>
           </div>
-          <div class="field"><label>Fitur (1 baris = 1 poin)</label><textarea id="planFeaturesIn" placeholder="Akses semua map VIP&#10;Bisa request rekam map baru&#10;Support Discord/WA"></textarea></div>
+          <div class="field"><label>Fitur (1 baris = 1 poin)</label><textarea id="planFeaturesIn" placeholder="Akses semua map VIP&#10;Bisa request map baru"></textarea></div>
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:0.82rem;">
-            <input type="checkbox" id="planPopularIn" />
-            <label for="planPopularIn" style="margin:0;cursor:pointer;">Tandai sebagai <b>POPULER (VIP Style)</b></label>
+            <input type="checkbox" id="planPopularIn" /><label for="planPopularIn" style="margin:0;cursor:pointer;">Tandai sebagai <b>POPULER</b></label>
           </div>
           <button class="btn-bulk" id="savePlanBtn">+ Simpan Paket</button>
           <button class="btn-secondary" id="cancelEditPlanBtn" style="display:none;">Batal Edit</button>
         </div>
-
         <div class="auth-msg" id="pricingAdminMsg"></div>
         <hr style="border:none;border-top:1px solid #1e293b;margin:12px 0;" />
         <div id="adminPlanList" style="max-height:220px;overflow-y:auto;"></div>
+      </div>
+
+      <!-- Tab Key System -->
+      <div id="adminKeysView" style="display:none;">
+        <div class="bulk-box" style="border-color:#10b981;">
+          <div class="bulk-title">🔗 Pengaturan Free Key (1 Checkpoint + Cooldown)</div>
+          <div class="bulk-hint">Arahkan tujuan akhir di LootLabs / Linkvertise / Work.ink ke:<br><code>https://recorder-fawn.vercel.app/#claim-free-key</code></div>
+          <div class="field"><label>Link Checkpoint Shortlink (kosongkan = klaim langsung)</label><input id="checkpointUrlIn" placeholder="https://lootlabs.gg/..." /></div>
+          <div class="field"><label>Durasi Free Key & Cooldown (Jam)</label><input id="freeKeyHoursIn" type="number" min="1" max="168" value="12" /></div>
+          <button class="btn-primary" id="saveKeySettingsBtn">Simpan Pengaturan Free Key</button>
+        </div>
+
+        <div class="bulk-box">
+          <div class="bulk-title">⚡ Generate Key Baru</div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <div class="field" style="flex:1;margin:0;"><label>Tipe</label>
+              <select id="genKeyType"><option value="vip">VIP</option><option value="free">FREE</option></select>
+            </div>
+            <div class="field" style="flex:1;margin:0;"><label>Durasi</label>
+              <select id="genKeyDur">
+                <option value="12h">12 Jam</option>
+                <option value="1d">1 Hari</option>
+                <option value="7d" selected>7 Hari</option>
+                <option value="30d">30 Hari</option>
+                <option value="life">Lifetime</option>
+              </select>
+            </div>
+            <div class="field" style="width:72px;margin:0;"><label>Jumlah</label>
+              <input id="genKeyQty" type="number" min="1" max="20" value="1" />
+            </div>
+          </div>
+          <button class="btn-bulk" id="genKeyBtn">🔑 Generate Key</button>
+        </div>
+
+        <div class="auth-msg" id="keyAdminMsg"></div>
+        <hr style="border:none;border-top:1px solid #1e293b;margin:12px 0;" />
+        <div id="adminKeyList" style="max-height:240px;overflow-y:auto;"></div>
       </div>
     </div>
   </div>
@@ -348,12 +474,16 @@
   <main class="container">
     <!-- BERANDA -->
     <section id="beranda" class="hero">
-      <div class="badge">✨ Cloud Maps Auto-Fetch Aktif</div>
+      <div class="badge">✨ Cloud Maps & Key System Aktif</div>
       <h1>ELANG HUB Recorder</h1>
       <p>Script recorder & playback Roblox ultra-halus dengan adaptive height, edge-safe rollback, dan daftar Cloud Maps yang otomatis ter-update dari GitHub.</p>
       <div class="script-box">
         <div class="script-code" id="loadstringText">loadstring(game:HttpGet("https://raw.githubusercontent.com/HanzoProk/Recorder/main/ELANGHUB_Recorder"))()</div>
         <button class="copy-btn" id="copyBtn">Copy Script</button>
+      </div>
+      <div class="hero-actions">
+        <button class="hero-btn free-key" id="heroFreeKeyBtn">🔑 Ambil Free Key (12 Jam)</button>
+        <a href="#harga" class="hero-btn vip-cta">👑 Upgrade VIP Tanpa Iklan</a>
       </div>
       <div class="stats-row">
         <div class="stat-item"><div class="stat-val" id="totalMaps">0</div><div class="stat-lbl">Map Tersedia</div></div>
@@ -384,7 +514,7 @@
       </div>
     </section>
 
-    <!-- HARGA (Dinamis dari Firestore + Tombol WA & Discord) -->
+    <!-- HARGA -->
     <section id="harga">
       <h2 class="section-title">💎 Harga & Paket</h2>
       <p class="section-sub">Pilih paket akses dan order langsung lewat WhatsApp atau Discord.</p>
@@ -402,7 +532,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc,
-      collection, getDocs
+      collection, getDocs, query, where
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const ADMIN_EMAIL = "gamerswact12@gmail.com";
@@ -422,21 +552,48 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    let currentUser = null;
+    let currentUserData = null;
     let currentRole = "guest";
     let allMaps = [];
-    let contactLinks = { wa: "", dc: "" };
+    let contactLinks = { wa: "", dc: "", banner: "" };
+    let keySettings = { checkpointUrl: "", freeHours: 12 };
+    let countdownTimer = null;
 
     const DEFAULT_PLANS = [
       {
         name: "Free Access", price: "Rp 0", period: "/ selamanya", popular: false,
-        features: ["Akses script Recorder lengkap", "Simpan & Load route lokal", "Download Cloud Maps publik", "Update fitur standar"]
+        features: ["Akses script Recorder lengkap", "Free Key 12 Jam (1 Checkpoint)", "Download Cloud Maps publik", "Update fitur standar"]
       },
       {
         name: "VIP / Request Map", price: "Rp 15.000", period: "/ mulai", popular: true,
-        features: ["Akses semua map VIP & eksklusif", "Bisa request rekam map baru", "Prioritas update kalau map berubah", "Support langsung lewat Discord/WA"]
+        features: ["Akses semua map VIP & eksklusif", "Tanpa iklan / checkpoint key", "Bisa request rekam map baru", "Support langsung lewat Discord/WA"]
       }
     ];
 
+    // Helpers
+    function genRandomKey(prefix = "ELANG") {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const seg = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+      return `${prefix}-${seg()}-${seg()}`;
+    }
+    function durToMs(dur) {
+      if (dur === "12h") return 12 * 3600000;
+      if (dur === "1d") return 24 * 3600000;
+      if (dur === "7d") return 7 * 24 * 3600000;
+      if (dur === "30d") return 30 * 24 * 3600000;
+      return 0; // lifetime
+    }
+    function formatRemaining(ms) {
+      if (ms <= 0) return "Expired";
+      const s = Math.floor(ms / 1000);
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      if (d > 0) return `${d} Hari ${h} Jam ${m} Mnt`;
+      return `${h} Jam ${m} Mnt ${sec} Dtk`;
+    }
     function parseReleaseLine(raw) {
       const clean = raw.trim();
       if (!clean) return null;
@@ -447,8 +604,7 @@
       const idMatch = fileName.match(/^(\d{6,})/);
       const placeId = idMatch ? Number(idMatch[1]) : null;
       let niceName = fileName.replace(/^\d+__\d+_-?_?/, '').replace(/^[-_\s]+/, '').replace(/_/g, ' ').trim();
-      if (!niceName) niceName = fileName;
-      return { name: niceName, file: fileUrl, placeId };
+      return { name: niceName || fileName, file: fileUrl, placeId };
     }
 
     // Drawer & Modal
@@ -488,7 +644,13 @@
       try {
         if (isRegister) {
           const cred = await createUserWithEmailAndPassword(auth, email, pass);
-          await setDoc(doc(db, 'users', cred.user.uid), { email: email.toLowerCase(), role: 'free', createdAt: Date.now() });
+          await setDoc(doc(db, 'users', cred.user.uid), {
+            email: email.toLowerCase(),
+            displayName: email.split('@')[0],
+            avatarUrl: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(email)}`,
+            role: 'free',
+            createdAt: Date.now()
+          });
           authMsg.className = 'auth-msg ok'; authMsg.innerText = 'Berhasil daftar!';
         } else {
           await signInWithEmailAndPassword(auth, email, pass);
@@ -499,40 +661,260 @@
 
     document.getElementById('logoutBtn').addEventListener('click', async () => { await signOut(auth); authModal.classList.remove('open'); });
 
+    // Update UI Account Profile & Live Countdown
+    function updateProfileUI() {
+      if (!currentUser) return;
+      const d = currentUserData || {};
+      const avatar = d.avatarUrl || `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(currentUser.email)}`;
+      const dispName = d.displayName || currentUser.email.split('@')[0];
+
+      document.getElementById('accAvatarImg').src = avatar;
+      document.getElementById('accDisplayName').innerText = dispName;
+      document.getElementById('accEmail').innerText = currentUser.email;
+      document.getElementById('editNameIn').value = d.displayName || '';
+      document.getElementById('editAvatarUrlIn').value = (d.avatarUrl && d.avatarUrl.startsWith('http')) ? d.avatarUrl : '';
+
+      const navBtn = document.getElementById('navAuthBtn');
+      const isAdmin = currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      navBtn.innerHTML = `<img src="${avatar}" alt="" /> ${isAdmin ? 'Admin' : (currentRole === 'vip' ? 'VIP' : dispName.slice(0, 10))}`;
+      navBtn.className = `auth-pill ${isAdmin ? 'admin' : (currentRole === 'vip' ? 'vip' : '')}`;
+
+      const badge = document.getElementById('accRoleBadge');
+      badge.innerText = currentRole.toUpperCase();
+      badge.className = `badge-role ${currentRole}`;
+
+      // Key info & live countdown
+      if (countdownTimer) clearInterval(countdownTimer);
+      const cdEl = document.getElementById('accKeyCountdown');
+      const wrap = document.getElementById('accActiveKeyWrap');
+      const keyText = document.getElementById('accActiveKeyText');
+
+      if (d.activeKey) {
+        wrap.style.display = 'block';
+        keyText.innerText = d.activeKey;
+        const tick = () => {
+          if (d.keyExpiresAt === 0) {
+            cdEl.innerText = '♾️ Lifetime'; cdEl.className = 'countdown-text';
+          } else if (d.keyExpiresAt) {
+            const rem = d.keyExpiresAt - Date.now();
+            cdEl.innerText = formatRemaining(rem);
+            cdEl.className = rem <= 0 ? 'countdown-text exp' : (rem < 86400000 ? 'countdown-text warn' : 'countdown-text');
+          } else {
+            cdEl.innerText = 'Aktif'; cdEl.className = 'countdown-text';
+          }
+        };
+        tick();
+        countdownTimer = setInterval(tick, 1000);
+      } else {
+        wrap.style.display = 'none';
+        cdEl.innerText = 'Belum ada key aktif';
+        cdEl.className = 'countdown-text exp';
+      }
+    }
+
+    // Load Global Settings (Banner, Kontak, Key Settings)
+    async function loadSettings() {
+      try {
+        const cSnap = await getDoc(doc(db, 'settings', 'contact'));
+        if (cSnap.exists()) contactLinks = cSnap.data();
+        const b = document.getElementById('statusBanner');
+        if (contactLinks.banner && contactLinks.banner.trim()) {
+          b.innerText = contactLinks.banner; b.classList.add('show');
+        } else { b.classList.remove('show'); }
+      } catch (_) {}
+      try {
+        const kSnap = await getDoc(doc(db, 'settings', 'keys'));
+        if (kSnap.exists()) keySettings = { checkpointUrl: kSnap.data().checkpointUrl || "", freeHours: Number(kSnap.data().freeHours) || 12 };
+        const lbl = `🔑 Ambil Free Key (${keySettings.freeHours} Jam)`;
+        document.getElementById('heroFreeKeyBtn').innerText = lbl;
+        document.getElementById('claimFreeKeyBtn').innerText = `🎁 Ambil Free Key (${keySettings.freeHours} Jam)`;
+      } catch (_) {}
+    }
+    loadSettings();
+
+    // Claim Free Key Flow (1 Checkpoint + Cooldown Anti-Tumpuk)
+    async function issueFreeKeyForCurrentUser() {
+      const msg = document.getElementById('freeKeyMsg');
+      if (!currentUser) { openAuth(); return; }
+      const cooldownMs = (keySettings.freeHours || 12) * 3600000;
+      const last = currentUserData?.lastFreeClaimAt || 0;
+      const rem = (last + cooldownMs) - Date.now();
+      if (rem > 0) {
+        msg.className = 'auth-msg';
+        msg.innerText = `Cooldown aktif! Tunggu ${formatRemaining(rem)} lagi.`;
+        return;
+      }
+      try {
+        const code = genRandomKey("FREE");
+        const expiresAt = Date.now() + cooldownMs;
+        await addDoc(collection(db, 'keys'), {
+          code, type: 'free', durationMs: cooldownMs,
+          used: true, ownerUid: currentUser.uid, ownerEmail: currentUser.email,
+          expiresAt, createdAt: Date.now()
+        });
+        await updateDoc(doc(db, 'users', currentUser.uid), {
+          activeKey: code, keyType: 'free', keyExpiresAt: expiresAt, lastFreeClaimAt: Date.now()
+        });
+        currentUserData = { ...currentUserData, activeKey: code, keyType: 'free', keyExpiresAt: expiresAt, lastFreeClaimAt: Date.now() };
+        updateProfileUI();
+        msg.className = 'auth-msg ok';
+        msg.innerText = `Free Key berhasil diklaim (${keySettings.freeHours} jam)!`;
+      } catch (e) {
+        msg.className = 'auth-msg'; msg.innerText = 'Gagal klaim key: ' + e.message;
+      }
+    }
+
+    function handleClickGetFreeKey() {
+      if (!currentUser) { openAuth(); return; }
+      const cooldownMs = (keySettings.freeHours || 12) * 3600000;
+      const last = currentUserData?.lastFreeClaimAt || 0;
+      const rem = (last + cooldownMs) - Date.now();
+      if (rem > 0) {
+        openAuth();
+        const msg = document.getElementById('freeKeyMsg');
+        msg.className = 'auth-msg';
+        msg.innerText = `Cooldown aktif! Tunggu ${formatRemaining(rem)} lagi.`;
+        return;
+      }
+      if (keySettings.checkpointUrl) {
+        window.open(keySettings.checkpointUrl, '_blank', 'noopener');
+      } else {
+        openAuth();
+        issueFreeKeyForCurrentUser();
+      }
+    }
+
+    document.getElementById('heroFreeKeyBtn').addEventListener('click', handleClickGetFreeKey);
+    document.getElementById('claimFreeKeyBtn').addEventListener('click', handleClickGetFreeKey);
+
+    document.getElementById('copyActiveKeyBtn').addEventListener('click', () => {
+      const txt = document.getElementById('accActiveKeyText').innerText;
+      navigator.clipboard.writeText(txt).then(() => {
+        const b = document.getElementById('copyActiveKeyBtn');
+        b.innerText = 'Tersalin!';
+        setTimeout(() => b.innerText = 'Salin', 1500);
+      });
+    });
+
+    // Redeem Key
+    document.getElementById('redeemKeyBtn').addEventListener('click', async () => {
+      const code = document.getElementById('redeemKeyIn').value.trim().toUpperCase();
+      const msg = document.getElementById('redeemMsg');
+      if (!code) { msg.className = 'auth-msg'; msg.innerText = 'Masukkan kode key.'; return; }
+      try {
+        const q = query(collection(db, 'keys'), where('code', '==', code));
+        const snap = await getDocs(q);
+        if (snap.empty) { msg.className = 'auth-msg'; msg.innerText = 'Key tidak ditemukan.'; return; }
+        const kDoc = snap.docs[0];
+        const k = kDoc.data();
+        if (k.used && k.ownerUid && k.ownerUid !== currentUser.uid) {
+          msg.className = 'auth-msg'; msg.innerText = 'Key sudah dipakai akun lain!'; return;
+        }
+        const expiresAt = k.durationMs === 0 ? 0 : (k.expiresAt || (Date.now() + k.durationMs));
+        await updateDoc(doc(db, 'keys', kDoc.id), {
+          used: true, ownerUid: currentUser.uid, ownerEmail: currentUser.email, expiresAt
+        });
+        await updateDoc(doc(db, 'users', currentUser.uid), {
+          activeKey: code, keyType: k.type || 'vip', keyExpiresAt: expiresAt
+        });
+        currentUserData = { ...currentUserData, activeKey: code, keyType: k.type || 'vip', keyExpiresAt: expiresAt };
+        if (k.type === 'vip' && currentRole !== 'admin') currentRole = 'vip';
+        document.getElementById('redeemKeyIn').value = '';
+        updateProfileUI(); renderMaps(allMaps);
+        msg.className = 'auth-msg ok';
+        msg.innerText = `Key ${(k.type || 'vip').toUpperCase()} berhasil diaktifkan!`;
+      } catch (e) { msg.className = 'auth-msg'; msg.innerText = 'Gagal redeem: ' + e.message; }
+    });
+
+    // Save Profile (Display Name + Avatar URL / Compressed Base64)
+    function compressImageToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const size = 160;
+            canvas.width = size; canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const minSide = Math.min(img.width, img.height);
+            ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+      const msg = document.getElementById('profileMsg');
+      const displayName = document.getElementById('editNameIn').value.trim();
+      const urlIn = document.getElementById('editAvatarUrlIn').value.trim();
+      const fileIn = document.getElementById('editAvatarFileIn').files[0];
+      try {
+        let avatarUrl = currentUserData?.avatarUrl || '';
+        if (fileIn) avatarUrl = await compressImageToDataUrl(fileIn);
+        else if (urlIn) avatarUrl = urlIn;
+        const updates = { displayName: displayName || currentUser.email.split('@')[0], avatarUrl };
+        await updateDoc(doc(db, 'users', currentUser.uid), updates);
+        currentUserData = { ...currentUserData, ...updates };
+        document.getElementById('editAvatarFileIn').value = '';
+        updateProfileUI();
+        msg.className = 'auth-msg ok'; msg.innerText = 'Profil tersimpan!';
+      } catch (e) { msg.className = 'auth-msg'; msg.innerText = 'Gagal simpan: ' + e.message; }
+    });
+
+    // Auth State Listener
     onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
       const authFormView = document.getElementById('authFormView');
       const accountView = document.getElementById('accountView');
       const navAuthBtn = document.getElementById('navAuthBtn');
       const drawerAdminBtn = document.getElementById('drawerAdminBtn');
       const openAdminFromAcc = document.getElementById('openAdminFromAcc');
-      const accRoleBadge = document.getElementById('accRoleBadge');
 
       if (!user) {
-        currentRole = 'guest';
+        currentRole = 'guest'; currentUserData = null;
+        if (countdownTimer) clearInterval(countdownTimer);
         authFormView.style.display = 'block'; accountView.style.display = 'none';
-        navAuthBtn.innerText = 'Login'; navAuthBtn.className = 'auth-pill';
+        navAuthBtn.innerHTML = 'Login'; navAuthBtn.className = 'auth-pill';
         drawerAdminBtn.style.display = 'none'; openAdminFromAcc.style.display = 'none';
         renderMaps(allMaps);
         return;
       }
 
       authFormView.style.display = 'none'; accountView.style.display = 'block';
-      document.getElementById('accEmail').innerText = user.email;
       const isAdmin = user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
       currentRole = isAdmin ? 'admin' : 'free';
-      if (!isAdmin) {
-        try {
-          const snap = await getDoc(doc(db, 'users', user.uid));
-          if (snap.exists()) currentRole = snap.data().role || 'free';
-        } catch (_) {}
-      }
-      accRoleBadge.innerText = currentRole.toUpperCase();
-      accRoleBadge.className = `badge-role ${currentRole}`;
-      navAuthBtn.innerText = isAdmin ? 'Admin' : (currentRole === 'vip' ? 'VIP' : 'Akun');
-      navAuthBtn.className = `auth-pill ${isAdmin ? 'admin' : (currentRole === 'vip' ? 'vip' : '')}`;
+
+      try {
+        const snap = await getDoc(doc(db, 'users', user.uid));
+        if (snap.exists()) {
+          currentUserData = snap.data();
+          if (!isAdmin) {
+            const hasActiveVipKey = currentUserData.keyType === 'vip' && (currentUserData.keyExpiresAt === 0 || currentUserData.keyExpiresAt > Date.now());
+            currentRole = (currentUserData.role === 'vip' || hasActiveVipKey) ? 'vip' : 'free';
+          }
+        } else {
+          currentUserData = { email: user.email, role: 'free', displayName: user.email.split('@')[0] };
+          await setDoc(doc(db, 'users', user.uid), currentUserData);
+        }
+      } catch (_) {}
+
       drawerAdminBtn.style.display = isAdmin ? 'block' : 'none';
       openAdminFromAcc.style.display = isAdmin ? 'block' : 'none';
+      updateProfileUI();
       renderMaps(allMaps);
+
+      // Auto-claim Free Key when redirected back from 1-checkpoint shortlink
+      if (location.hash === '#claim-free-key') {
+        history.replaceState(null, '', '#beranda');
+        openAuth();
+        await issueFreeKeyForCurrentUser();
+      }
     });
 
     // Maps
@@ -569,13 +951,7 @@
     async function loadMaps() {
       try {
         const snap = await getDocs(collection(db, 'maps'));
-        if (!snap.empty) {
-          allMaps = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        } else {
-          const res = await fetch('index.json?t=' + Date.now());
-          const json = await res.json();
-          allMaps = json.map(m => ({ ...m, tier: m.tier || 'free' }));
-        }
+        if (!snap.empty) allMaps = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       } catch (_) {}
       totalMaps.innerText = allMaps.length;
       renderMaps(allMaps);
@@ -583,36 +959,20 @@
     loadMaps();
     search.addEventListener('input', () => renderMaps(allMaps));
 
-    // Pricing & Kontak (WA + Discord)
+    // Pricing
     async function loadPricing() {
-      try {
-        const cSnap = await getDoc(doc(db, 'settings', 'contact'));
-        if (cSnap.exists()) contactLinks = cSnap.data();
-      } catch (_) {}
-
       let plans = [];
       try {
         const pSnap = await getDocs(collection(db, 'plans'));
         if (!pSnap.empty) plans = pSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
       } catch (_) {}
       if (plans.length === 0) plans = DEFAULT_PLANS;
-
-      const pg = document.getElementById('pricingGrid');
-      pg.innerHTML = plans.map(p => {
+      document.getElementById('pricingGrid').innerHTML = plans.map(p => {
         const feats = Array.isArray(p.features) ? p.features : [];
         const isFree = (p.price || '').replace(/\D/g, '') === '0';
-        let btns = '';
-        if (isFree) {
-          btns = `<a href="#beranda" class="btn-price">Pakai Sekarang</a>`;
-        } else {
-          const waBtn = contactLinks.wa
-            ? `<a href="${contactLinks.wa}" target="_blank" rel="noopener" class="btn-price wa">WhatsApp</a>`
-            : `<a href="#" onclick="alert('Atur link WhatsApp di Panel Admin → Harga & Kontak');return false;" class="btn-price wa">WhatsApp</a>`;
-          const dcBtn = contactLinks.dc
-            ? `<a href="${contactLinks.dc}" target="_blank" rel="noopener" class="btn-price dc">Discord</a>`
-            : `<a href="#" onclick="alert('Atur link Discord di Panel Admin → Harga & Kontak');return false;" class="btn-price dc">Discord</a>`;
-          btns = waBtn + dcBtn;
-        }
+        let btns = isFree
+          ? `<a href="#beranda" class="btn-price">Pakai Sekarang</a>`
+          : `<a href="${contactLinks.wa || '#'}" target="_blank" rel="noopener" class="btn-price wa">WhatsApp</a><a href="${contactLinks.dc || '#'}" target="_blank" rel="noopener" class="btn-price dc">Discord</a>`;
         return `
           <div class="price-card ${p.popular ? 'vip' : ''}">
             ${p.popular ? '<div class="vip-tag">POPULER</div>' : ''}
@@ -625,24 +985,28 @@
     }
     loadPricing();
 
-    // Admin Tabs
+    // Admin Panel Tabs
     const adminTabMembers = document.getElementById('adminTabMembers');
     const adminTabMaps = document.getElementById('adminTabMaps');
     const adminTabPricing = document.getElementById('adminTabPricing');
+    const adminTabKeys = document.getElementById('adminTabKeys');
     const adminMembersView = document.getElementById('adminMembersView');
     const adminMapsView = document.getElementById('adminMapsView');
     const adminPricingView = document.getElementById('adminPricingView');
+    const adminKeysView = document.getElementById('adminKeysView');
 
     function switchAdminTab(tab) {
-      [adminTabMembers, adminTabMaps, adminTabPricing].forEach(b => b.classList.remove('active'));
-      [adminMembersView, adminMapsView, adminPricingView].forEach(v => v.style.display = 'none');
+      [adminTabMembers, adminTabMaps, adminTabPricing, adminTabKeys].forEach(b => b.classList.remove('active'));
+      [adminMembersView, adminMapsView, adminPricingView, adminKeysView].forEach(v => v.style.display = 'none');
       if (tab === 'members') { adminTabMembers.classList.add('active'); adminMembersView.style.display = 'block'; loadAdminMembers(); }
       if (tab === 'maps') { adminTabMaps.classList.add('active'); adminMapsView.style.display = 'block'; loadAdminMaps(); }
       if (tab === 'pricing') { adminTabPricing.classList.add('active'); adminPricingView.style.display = 'block'; loadAdminPricing(); }
+      if (tab === 'keys') { adminTabKeys.classList.add('active'); adminKeysView.style.display = 'block'; loadAdminKeys(); }
     }
     adminTabMembers.addEventListener('click', () => switchAdminTab('members'));
     adminTabMaps.addEventListener('click', () => switchAdminTab('maps'));
     adminTabPricing.addEventListener('click', () => switchAdminTab('pricing'));
+    adminTabKeys.addEventListener('click', () => switchAdminTab('keys'));
 
     async function loadAdminMembers() {
       const el = document.getElementById('memberList');
@@ -655,7 +1019,7 @@
           const role = data.role || 'free';
           const row = document.createElement('div');
           row.className = 'row-item';
-          row.innerHTML = `<span class="row-text">${data.email}</span><span class="badge-role ${role}">${role.toUpperCase()}</span><button class="btn-mini ${role === 'vip' ? 'free' : 'vip'}">${role === 'vip' ? 'Turun Free' : 'Jadikan VIP'}</button>`;
+          row.innerHTML = `<span class="row-text">${data.displayName ? `<b>${data.displayName}</b> — ` : ''}${data.email}</span><span class="badge-role ${role}">${role.toUpperCase()}</span><button class="btn-mini ${role === 'vip' ? 'free' : 'vip'}">${role === 'vip' ? 'Turun Free' : 'VIP'}</button>`;
           row.querySelector('button').addEventListener('click', async () => {
             await updateDoc(doc(db, 'users', d.id), { role: role === 'vip' ? 'free' : 'vip' });
             loadAdminMembers();
@@ -667,46 +1031,40 @@
 
     async function loadAdminMaps() {
       const el = document.getElementById('adminMapList');
-      el.innerHTML = '<p style="color:#94a3b8;font-size:0.82rem;text-align:center;">Memuat map...</p>';
+      el.innerHTML = '<p style="color:#94a3b8;font-size:0.82rem;text-align:center;">Memuat...</p>';
       try {
         const snap = await getDocs(collection(db, 'maps'));
-        el.innerHTML = snap.empty ? '<p style="color:#94a3b8;font-size:0.82rem;text-align:center;">Database maps kosong.</p>' : '';
+        el.innerHTML = snap.empty ? '<p style="color:#94a3b8;font-size:0.82rem;text-align:center;">Kosong.</p>' : '';
         snap.forEach(d => {
           const m = d.data();
           const tier = m.tier || 'free';
           const row = document.createElement('div');
           row.className = 'row-item';
           row.innerHTML = `<span class="row-text">${m.name}</span><button class="btn-mini ${tier === 'vip' ? 'vip' : 'free'}">${tier.toUpperCase()}</button><button class="btn-mini del">Hapus</button>`;
-          const [tierBtn, delBtn] = row.querySelectorAll('button');
-          tierBtn.addEventListener('click', async () => {
-            await updateDoc(doc(db, 'maps', d.id), { tier: tier === 'vip' ? 'free' : 'vip' });
-            loadAdminMaps(); loadMaps();
-          });
-          delBtn.addEventListener('click', async () => {
-            await deleteDoc(doc(db, 'maps', d.id));
-            loadAdminMaps(); loadMaps();
-          });
+          const [tBtn, dBtn] = row.querySelectorAll('button');
+          tBtn.addEventListener('click', async () => { await updateDoc(doc(db, 'maps', d.id), { tier: tier === 'vip' ? 'free' : 'vip' }); loadAdminMaps(); loadMaps(); });
+          dBtn.addEventListener('click', async () => { await deleteDoc(doc(db, 'maps', d.id)); loadAdminMaps(); loadMaps(); });
           el.appendChild(row);
         });
       } catch (e) { el.innerHTML = `<p style="color:#f87171;font-size:0.82rem;">Gagal: ${e.message}</p>`; }
     }
 
-    // Admin Harga & Kontak
     async function loadAdminPricing() {
+      document.getElementById('bannerTextIn').value = contactLinks.banner || '';
       document.getElementById('waUrlIn').value = contactLinks.wa || '';
       document.getElementById('dcUrlIn').value = contactLinks.dc || '';
       const el = document.getElementById('adminPlanList');
-      el.innerHTML = '<p style="color:#94a3b8;font-size:0.82rem;text-align:center;">Memuat paket...</p>';
+      el.innerHTML = '<p style="color:#94a3b8;font-size:0.82rem;text-align:center;">Memuat...</p>';
       try {
         const snap = await getDocs(collection(db, 'plans'));
-        el.innerHTML = snap.empty ? '<p style="color:#94a3b8;font-size:0.82rem;text-align:center;">Belum ada paket di database (masih pakai default). Tambahkan paket baru di atas.</p>' : '';
+        el.innerHTML = snap.empty ? '<p style="color:#94a3b8;font-size:0.82rem;text-align:center;">Masih pakai paket default.</p>' : '';
         snap.forEach(d => {
           const p = d.data();
           const row = document.createElement('div');
           row.className = 'row-item';
           row.innerHTML = `<span class="row-text"><b>${p.name}</b> — ${p.price}</span><button class="btn-mini vip">Edit</button><button class="btn-mini del">Hapus</button>`;
-          const [editBtn, delBtn] = row.querySelectorAll('button');
-          editBtn.addEventListener('click', () => {
+          const [eBtn, dBtn] = row.querySelectorAll('button');
+          eBtn.addEventListener('click', () => {
             document.getElementById('editPlanId').value = d.id;
             document.getElementById('planNameIn').value = p.name || '';
             document.getElementById('planPriceIn').value = p.price || '';
@@ -716,24 +1074,22 @@
             document.getElementById('planFormTitle').innerText = '✏️ Edit Paket Harga';
             document.getElementById('cancelEditPlanBtn').style.display = 'block';
           });
-          delBtn.addEventListener('click', async () => {
-            await deleteDoc(doc(db, 'plans', d.id));
-            loadAdminPricing(); loadPricing();
-          });
+          dBtn.addEventListener('click', async () => { await deleteDoc(doc(db, 'plans', d.id)); loadAdminPricing(); loadPricing(); });
           el.appendChild(row);
         });
       } catch (e) { el.innerHTML = `<p style="color:#f87171;font-size:0.82rem;">Gagal: ${e.message}</p>`; }
     }
 
     document.getElementById('saveContactBtn').addEventListener('click', async () => {
+      const banner = document.getElementById('bannerTextIn').value.trim();
       const wa = document.getElementById('waUrlIn').value.trim();
       const dc = document.getElementById('dcUrlIn').value.trim();
       const msg = document.getElementById('pricingAdminMsg');
       try {
-        await setDoc(doc(db, 'settings', 'contact'), { wa, dc });
-        contactLinks = { wa, dc };
-        msg.className = 'auth-msg ok'; msg.innerText = 'Link WhatsApp & Discord tersimpan!';
-        loadPricing();
+        await setDoc(doc(db, 'settings', 'contact'), { banner, wa, dc });
+        contactLinks = { banner, wa, dc };
+        loadSettings(); loadPricing();
+        msg.className = 'auth-msg ok'; msg.innerText = 'Banner & kontak tersimpan!';
       } catch (e) { msg.className = 'auth-msg'; msg.innerText = 'Gagal: ' + e.message; }
     });
 
@@ -757,20 +1113,75 @@
       const features = document.getElementById('planFeaturesIn').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
       const popular = document.getElementById('planPopularIn').checked;
       const msg = document.getElementById('pricingAdminMsg');
-      if (!name || !price) { msg.className = 'auth-msg'; msg.innerText = 'Nama paket & harga wajib diisi.'; return; }
+      if (!name || !price) { msg.className = 'auth-msg'; msg.innerText = 'Nama & harga wajib diisi.'; return; }
       try {
-        if (id) {
-          await updateDoc(doc(db, 'plans', id), { name, price, period, features, popular });
-          msg.className = 'auth-msg ok'; msg.innerText = 'Paket berhasil diperbarui!';
-        } else {
-          await addDoc(collection(db, 'plans'), { name, price, period, features, popular, createdAt: Date.now() });
-          msg.className = 'auth-msg ok'; msg.innerText = 'Paket baru ditambahkan!';
-        }
+        if (id) await updateDoc(doc(db, 'plans', id), { name, price, period, features, popular });
+        else await addDoc(collection(db, 'plans'), { name, price, period, features, popular, createdAt: Date.now() });
         resetPlanForm(); loadAdminPricing(); loadPricing();
+        msg.className = 'auth-msg ok'; msg.innerText = 'Paket tersimpan!';
       } catch (e) { msg.className = 'auth-msg'; msg.innerText = 'Gagal: ' + e.message; }
     });
 
-    // Sinkron Releases
+    // Admin Key System
+    async function loadAdminKeys() {
+      document.getElementById('checkpointUrlIn').value = keySettings.checkpointUrl || '';
+      document.getElementById('freeKeyHoursIn').value = keySettings.freeHours || 12;
+      const el = document.getElementById('adminKeyList');
+      el.innerHTML = '<p style="color:#94a3b8;font-size:0.82rem;text-align:center;">Memuat key...</p>';
+      try {
+        const snap = await getDocs(collection(db, 'keys'));
+        const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        el.innerHTML = list.length === 0 ? '<p style="color:#94a3b8;font-size:0.82rem;text-align:center;">Belum ada key.</p>' : '';
+        list.forEach(k => {
+          const row = document.createElement('div');
+          row.className = 'row-item';
+          const status = k.used ? (k.ownerEmail ? k.ownerEmail.split('@')[0] : 'Dipakai') : 'Baru';
+          row.innerHTML = `
+            <span class="row-text" style="font-family:monospace;"><b>${k.code}</b> <span style="color:#94a3b8;">(${status})</span></span>
+            <span class="badge-role ${k.type === 'vip' ? 'vip' : 'free'}">${(k.type || 'vip').toUpperCase()}</span>
+            <button class="btn-mini vip">Salin</button>
+            <button class="btn-mini del">Hapus</button>`;
+          const [cBtn, dBtn] = row.querySelectorAll('button');
+          cBtn.addEventListener('click', () => { navigator.clipboard.writeText(k.code); cBtn.innerText = 'OK'; setTimeout(() => cBtn.innerText = 'Salin', 1000); });
+          dBtn.addEventListener('click', async () => { await deleteDoc(doc(db, 'keys', k.id)); loadAdminKeys(); });
+          el.appendChild(row);
+        });
+      } catch (e) { el.innerHTML = `<p style="color:#f87171;font-size:0.82rem;">Gagal: ${e.message}</p>`; }
+    }
+
+    document.getElementById('saveKeySettingsBtn').addEventListener('click', async () => {
+      const checkpointUrl = document.getElementById('checkpointUrlIn').value.trim();
+      const freeHours = Math.max(1, Number(document.getElementById('freeKeyHoursIn').value) || 12);
+      const msg = document.getElementById('keyAdminMsg');
+      try {
+        await setDoc(doc(db, 'settings', 'keys'), { checkpointUrl, freeHours });
+        keySettings = { checkpointUrl, freeHours };
+        loadSettings();
+        msg.className = 'auth-msg ok'; msg.innerText = 'Pengaturan Free Key tersimpan!';
+      } catch (e) { msg.className = 'auth-msg'; msg.innerText = 'Gagal: ' + e.message; }
+    });
+
+    document.getElementById('genKeyBtn').addEventListener('click', async () => {
+      const type = document.getElementById('genKeyType').value;
+      const dur = document.getElementById('genKeyDur').value;
+      const qty = Math.min(20, Math.max(1, Number(document.getElementById('genKeyQty').value) || 1));
+      const msg = document.getElementById('keyAdminMsg');
+      try {
+        const durationMs = durToMs(dur);
+        const generated = [];
+        for (let i = 0; i < qty; i++) {
+          const code = genRandomKey(type === 'vip' ? 'VIP' : 'FREE');
+          await addDoc(collection(db, 'keys'), {
+            code, type, durationMs, used: false, ownerUid: null, ownerEmail: null, expiresAt: null, createdAt: Date.now()
+          });
+          generated.push(code);
+        }
+        msg.className = 'auth-msg ok'; msg.innerText = `Berhasil buat ${generated.length} key!`;
+        loadAdminKeys();
+      } catch (e) { msg.className = 'auth-msg'; msg.innerText = 'Gagal buat key: ' + e.message; }
+    });
+
+    // Sync & Map Handlers
     document.getElementById('syncReleaseBtn').addEventListener('click', async () => {
       const btn = document.getElementById('syncReleaseBtn');
       const tier = document.getElementById('syncTierIn').value;
@@ -791,48 +1202,44 @@
           await addDoc(collection(db, 'maps'), { ...parsed, tier, createdAt: Date.now() });
           existingFiles.add(parsed.file.toLowerCase()); added++;
         }
-        msg.className = 'auth-msg ok'; msg.innerText = `Sinkron selesai! ${added} map ditambah${skipped ? `, ${skipped} sudah ada` : ''}.`;
+        msg.className = 'auth-msg ok'; msg.innerText = `Sinkron selesai! ${added} map ditambah.`;
         loadAdminMaps(); loadMaps();
-      } catch (e) { msg.className = 'auth-msg'; msg.innerText = 'Gagal sinkron: ' + e.message; }
+      } catch (e) { msg.className = 'auth-msg'; msg.innerText = 'Gagal: ' + e.message; }
       finally { btn.disabled = false; btn.innerText = '🔄 Sinkron Semua Map'; }
     });
 
-    // Import Massal Manual
     document.getElementById('bulkImportBtn').addEventListener('click', async () => {
-      const raw = document.getElementById('bulkInput').value;
+      const lines = document.getElementById('bulkInput').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const tier = document.getElementById('bulkTierIn').value;
       const msg = document.getElementById('mapAdminMsg');
-      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       if (!lines.length) { msg.className = 'auth-msg'; msg.innerText = 'Tempel minimal 1 baris.'; return; }
       try {
         const existingSnap = await getDocs(collection(db, 'maps'));
         const existingFiles = new Set(existingSnap.docs.map(d => (d.data().file || '').toLowerCase()));
-        let added = 0, skipped = 0;
+        let added = 0;
         for (const line of lines) {
           const parsed = parseReleaseLine(line);
-          if (!parsed) continue;
-          if (existingFiles.has(parsed.file.toLowerCase())) { skipped++; continue; }
+          if (!parsed || existingFiles.has(parsed.file.toLowerCase())) continue;
           await addDoc(collection(db, 'maps'), { ...parsed, tier, createdAt: Date.now() });
           existingFiles.add(parsed.file.toLowerCase()); added++;
         }
         document.getElementById('bulkInput').value = '';
-        msg.className = 'auth-msg ok'; msg.innerText = `Selesai! ${added} map ditambah${skipped ? `, ${skipped} duplikat dilewati` : ''}.`;
+        msg.className = 'auth-msg ok'; msg.innerText = `${added} map ditambahkan!`;
         loadAdminMaps(); loadMaps();
       } catch (e) { msg.className = 'auth-msg'; msg.innerText = 'Gagal: ' + e.message; }
     });
 
-    // Tambah Map Satuan
     document.getElementById('addMapBtn').addEventListener('click', async () => {
       const name = document.getElementById('mapNameIn').value.trim();
       const file = document.getElementById('mapFileIn').value.trim();
       const placeId = Number(document.getElementById('mapPlaceIn').value) || null;
       const tier = document.getElementById('mapTierIn').value;
       const msg = document.getElementById('mapAdminMsg');
-      if (!name || !file) { msg.className = 'auth-msg'; msg.innerText = 'Nama dan File JSON wajib diisi.'; return; }
+      if (!name || !file) { msg.className = 'auth-msg'; msg.innerText = 'Nama dan File wajib diisi.'; return; }
       try {
         await addDoc(collection(db, 'maps'), { name, file, placeId, tier, createdAt: Date.now() });
         document.getElementById('mapNameIn').value = ''; document.getElementById('mapFileIn').value = ''; document.getElementById('mapPlaceIn').value = '';
-        msg.className = 'auth-msg ok'; msg.innerText = 'Map berhasil ditambahkan!';
+        msg.className = 'auth-msg ok'; msg.innerText = 'Map ditambahkan!';
         loadAdminMaps(); loadMaps();
       } catch (e) { msg.className = 'auth-msg'; msg.innerText = e.message; }
     });
@@ -842,18 +1249,13 @@
       try {
         const res = await fetch('index.json?t=' + Date.now());
         const json = await res.json();
-        for (const m of json) {
-          await addDoc(collection(db, 'maps'), { name: m.name, file: m.file, placeId: m.placeId || null, tier: 'free', createdAt: Date.now() });
-        }
+        for (const m of json) await addDoc(collection(db, 'maps'), { name: m.name, file: m.file, placeId: m.placeId || null, tier: 'free', createdAt: Date.now() });
         msg.className = 'auth-msg ok'; msg.innerText = `Berhasil import ${json.length} map!`;
         loadAdminMaps(); loadMaps();
-      } catch (e) { msg.className = 'auth-msg'; msg.innerText = 'Gagal import: ' + e.message; }
+      } catch (e) { msg.className = 'auth-msg'; msg.innerText = 'Gagal: ' + e.message; }
     });
 
-    const openAdminPanel = () => {
-      toggleDrawer(false); authModal.classList.remove('open'); adminModal.classList.add('open');
-      switchAdminTab('members');
-    };
+    const openAdminPanel = () => { toggleDrawer(false); authModal.classList.remove('open'); adminModal.classList.add('open'); switchAdminTab('members'); };
     document.getElementById('drawerAdminBtn').addEventListener('click', openAdminPanel);
     document.getElementById('openAdminFromAcc').addEventListener('click', openAdminPanel);
 
