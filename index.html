@@ -162,14 +162,16 @@
     .row-item {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
       padding: 9px 10px; background: #0f131d; border: 1px solid #1e293b;
-      border-radius: 8px; margin-bottom: 7px; font-size: 0.78rem;
+      border-radius: 8px; margin-bottom: 7px; font-size: 0.78rem; flex-wrap: wrap;
     }
-    .row-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e2e8f0; flex: 1; }
+    .row-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e2e8f0; flex: 1; min-width: 140px; }
     .btn-mini { padding: 4px 8px; border: none; border-radius: 6px; font-size: 0.7rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .btn-mini.vip { background: #0284c7; color: #fff; }
     .btn-mini.free { background: #334155; color: #e2e8f0; }
     .btn-mini.ok { background: #10b981; color: #fff; }
+    .btn-mini.warn { background: #d97706; color: #fff; }
     .btn-mini.del { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .btn-mini:disabled { cursor: not-allowed; opacity: 0.6; }
 
     /* Sections */
     .container { max-width: 1040px; margin: 0 auto; padding: 0 18px; }
@@ -303,7 +305,7 @@
           </div>
         </div>
 
-        <!-- Status & Durasi Key Aktif -->
+        <!-- Status & Durasi Key Aktif + Reset HWID Member -->
         <div class="key-status-box">
           <div class="key-status-row">
             <span style="color:#cbd5e1;font-weight:700;">🔑 Status Key Aktif</span>
@@ -313,6 +315,10 @@
             <div class="key-code-pill">
               <span id="accActiveKeyText">ELANG-...</span>
               <button class="btn-mini vip" id="copyActiveKeyBtn">Salin</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;">
+              <span id="accHwidStatus" style="font-size:0.76rem;color:#94a3b8;">HWID: Memuat...</span>
+              <button class="btn-mini warn" id="memberResetHwidBtn" style="display:none;">🔄 Reset HWID</button>
             </div>
           </div>
           <div style="display:flex;gap:8px;margin-top:10px;">
@@ -538,6 +544,7 @@
     const ADMIN_EMAIL = "gamerswact12@gmail.com";
     const RELEASE_API = "https://api.github.com/repos/HanzoProk/Recorder/releases/tags/maps-v1";
     const RELEASE_BASE = "https://github.com/HanzoProk/Recorder/releases/download/maps-v1/";
+    const HWID_COOLDOWN_MS = 6 * 60 * 60 * 1000; // 6 jam
 
     const firebaseConfig = {
       apiKey: "AIzaSyBEsLuk1F-NnAXnRDhO_kTkqlbnOQanJ5w",
@@ -593,6 +600,15 @@
       const sec = s % 60;
       if (d > 0) return `${d} Hari ${h} Jam ${m} Mnt`;
       return `${h} Jam ${m} Mnt ${sec} Dtk`;
+    }
+    function getHwidCooldownLabel(lastHwidReset) {
+      const last = Number(lastHwidReset || 0);
+      const diff = Date.now() - last;
+      if (!last || diff >= HWID_COOLDOWN_MS) return { canReset: true, label: "" };
+      const rem = HWID_COOLDOWN_MS - diff;
+      const hrs = Math.floor(rem / 3600000);
+      const mins = Math.ceil((rem % 3600000) / 60000);
+      return { canReset: false, label: hrs > 0 ? `${hrs}j ${mins}m` : `${mins}m` };
     }
     function parseReleaseLine(raw) {
       const clean = raw.trim();
@@ -661,7 +677,7 @@
 
     document.getElementById('logoutBtn').addEventListener('click', async () => { await signOut(auth); authModal.classList.remove('open'); });
 
-    // Update UI Account Profile & Live Countdown
+    // Update UI Account Profile & Live Countdown + HWID Status
     function updateProfileUI() {
       if (!currentUser) return;
       const d = currentUserData || {};
@@ -705,6 +721,43 @@
         };
         tick();
         countdownTimer = setInterval(tick, 1000);
+
+        // Cek status HWID key aktif milik member
+        const hwidStatusEl = document.getElementById('accHwidStatus');
+        const resetBtn = document.getElementById('memberResetHwidBtn');
+        if (hwidStatusEl && resetBtn) {
+          hwidStatusEl.innerText = 'HWID: Mengecek...';
+          hwidStatusEl.style.color = '#94a3b8';
+          resetBtn.style.display = 'none';
+          (async () => {
+            try {
+              const q = query(collection(db, 'keys'), where('code', '==', d.activeKey));
+              const snap = await getDocs(q);
+              if (snap.empty) {
+                hwidStatusEl.innerText = 'HWID: -';
+                return;
+              }
+              const kDoc = snap.docs[0];
+              const k = kDoc.data();
+              const hasHwid = Boolean(k.hwid && String(k.hwid).trim() !== '');
+              if (!hasHwid) {
+                hwidStatusEl.innerText = 'HWID: 🔓 Belum terikat';
+                hwidStatusEl.style.color = '#64748b';
+                resetBtn.style.display = 'none';
+              } else {
+                const cd = getHwidCooldownLabel(k.lastHwidReset);
+                hwidStatusEl.innerText = 'HWID: 🔒 Terkunci di 1 device';
+                hwidStatusEl.style.color = '#38bdf8';
+                resetBtn.style.display = 'inline-block';
+                resetBtn.disabled = !cd.canReset;
+                resetBtn.innerText = cd.canReset ? '🔄 Reset HWID' : `Cooldown (${cd.label})`;
+                resetBtn.dataset.keyDocId = kDoc.id;
+              }
+            } catch (_) {
+              hwidStatusEl.innerText = 'HWID: Gagal cek';
+            }
+          })();
+        }
       } else {
         wrap.style.display = 'none';
         cdEl.innerText = 'Belum ada key aktif';
@@ -750,6 +803,7 @@
         await addDoc(collection(db, 'keys'), {
           code, type: 'free', durationMs: cooldownMs,
           used: true, ownerUid: currentUser.uid, ownerEmail: currentUser.email,
+          hwid: '', lastHwidReset: null,
           expiresAt, createdAt: Date.now()
         });
         await updateDoc(doc(db, 'users', currentUser.uid), {
@@ -794,6 +848,31 @@
         b.innerText = 'Tersalin!';
         setTimeout(() => b.innerText = 'Salin', 1500);
       });
+    });
+
+    // Member Reset HWID (Cooldown 6 Jam)
+    document.getElementById('memberResetHwidBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('memberResetHwidBtn');
+      const msg = document.getElementById('freeKeyMsg');
+      const keyDocId = btn.dataset.keyDocId;
+      if (!keyDocId) return;
+      if (!confirm('Reset HWID key kamu? Setelah ini kamu harus menunggu 6 jam untuk reset berikutnya.')) return;
+
+      btn.disabled = true;
+      btn.innerText = 'Mereset...';
+      try {
+        await updateDoc(doc(db, 'keys', keyDocId), {
+          hwid: '',
+          lastHwidReset: Date.now()
+        });
+        msg.className = 'auth-msg ok';
+        msg.innerText = 'HWID berhasil di-reset! Kamu bisa pakai di device baru.';
+        updateProfileUI();
+      } catch (e) {
+        msg.className = 'auth-msg';
+        msg.innerText = 'Gagal reset HWID (cek cooldown 6 jam): ' + e.message;
+        updateProfileUI();
+      }
     });
 
     // Redeem Key
@@ -1122,7 +1201,7 @@
       } catch (e) { msg.className = 'auth-msg'; msg.innerText = 'Gagal: ' + e.message; }
     });
 
-    // Admin Key System
+    // Admin Key System (Dengan Reset HWID tanpa cooldown)
     async function loadAdminKeys() {
       document.getElementById('checkpointUrlIn').value = keySettings.checkpointUrl || '';
       document.getElementById('freeKeyHoursIn').value = keySettings.freeHours || 12;
@@ -1136,14 +1215,34 @@
           const row = document.createElement('div');
           row.className = 'row-item';
           const status = k.used ? (k.ownerEmail ? k.ownerEmail.split('@')[0] : 'Dipakai') : 'Baru';
+          const hasHwid = Boolean(k.hwid && String(k.hwid).trim() !== '');
           row.innerHTML = `
-            <span class="row-text" style="font-family:monospace;"><b>${k.code}</b> <span style="color:#94a3b8;">(${status})</span></span>
+            <span class="row-text" style="font-family:monospace;">
+              <b>${k.code}</b>
+              <span style="color:#94a3b8;">(${status})</span>
+              <span style="color:${hasHwid ? '#38bdf8' : '#64748b'};font-size:0.72rem;">${hasHwid ? '🔒' : '🔓'}</span>
+            </span>
             <span class="badge-role ${k.type === 'vip' ? 'vip' : 'free'}">${(k.type || 'vip').toUpperCase()}</span>
-            <button class="btn-mini vip">Salin</button>
-            <button class="btn-mini del">Hapus</button>`;
-          const [cBtn, dBtn] = row.querySelectorAll('button');
-          cBtn.addEventListener('click', () => { navigator.clipboard.writeText(k.code); cBtn.innerText = 'OK'; setTimeout(() => cBtn.innerText = 'Salin', 1000); });
-          dBtn.addEventListener('click', async () => { await deleteDoc(doc(db, 'keys', k.id)); loadAdminKeys(); });
+            ${hasHwid ? '<button class="btn-mini warn" data-act="reset">Reset HWID</button>' : ''}
+            <button class="btn-mini vip" data-act="copy">Salin</button>
+            <button class="btn-mini del" data-act="del">Hapus</button>`;
+          const rBtn = row.querySelector('[data-act="reset"]');
+          if (rBtn) {
+            rBtn.addEventListener('click', async () => {
+              if (!confirm(`Reset HWID untuk key ${k.code}?`)) return;
+              await updateDoc(doc(db, 'keys', k.id), { hwid: '' });
+              loadAdminKeys();
+            });
+          }
+          row.querySelector('[data-act="copy"]').addEventListener('click', (e) => {
+            navigator.clipboard.writeText(k.code);
+            e.target.innerText = 'OK';
+            setTimeout(() => e.target.innerText = 'Salin', 1000);
+          });
+          row.querySelector('[data-act="del"]').addEventListener('click', async () => {
+            await deleteDoc(doc(db, 'keys', k.id));
+            loadAdminKeys();
+          });
           el.appendChild(row);
         });
       } catch (e) { el.innerHTML = `<p style="color:#f87171;font-size:0.82rem;">Gagal: ${e.message}</p>`; }
@@ -1172,7 +1271,8 @@
         for (let i = 0; i < qty; i++) {
           const code = genRandomKey(type === 'vip' ? 'VIP' : 'FREE');
           await addDoc(collection(db, 'keys'), {
-            code, type, durationMs, used: false, ownerUid: null, ownerEmail: null, expiresAt: null, createdAt: Date.now()
+            code, type, durationMs, used: false, ownerUid: null, ownerEmail: null,
+            hwid: '', lastHwidReset: null, expiresAt: null, createdAt: Date.now()
           });
           generated.push(code);
         }
