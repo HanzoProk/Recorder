@@ -2,6 +2,8 @@
 -- 🦅 ELANG HUB KEY SYSTEM (Firebase Firestore) + CLOUD MAPS (GitHub Releases)
 -- Terintegrasi langsung ke ELANG HUB RECORDER v2.9.4.1
 --==============================================================
+local _EH_SYS = {}
+do
 local _EH_KEY_CFG = {
     RELEASE_API = "https://api.github.com/repos/HanzoProk/Recorder/releases/tags/maps-v1",
     PROJECT_ID  = "elanghub-web",
@@ -107,6 +109,9 @@ local function _ehVerifyKey(inputKey)
     env.ElangHubKeyExpiresAt = expMs
     return true, ("Key %s Valid!"):format(keyType:upper())
 end
+
+_EH_SYS.CFG = _EH_KEY_CFG
+_EH_SYS.httpGet = _ehHttpGet
 
 do
     local _keyOk = false
@@ -229,6 +234,8 @@ do
 
         repeat task.wait(0.1) until _done
     end
+end
+
 end
 
 --==============================================================
@@ -6848,6 +6855,7 @@ TabMisc:Slider({
 
 
 -- ---------- TAB 6: CLOUD MAPS (GITHUB RELEASES maps-v1) ----------
+do
 TabCloud:Section({ Title = "Cloud Maps (GitHub Releases • maps-v1)" })
 
 local CloudMaps = {
@@ -6886,7 +6894,7 @@ UI.CloudDropdown = TabCloud:Dropdown({
 })
 
 local function refreshCloudMapsList(silent)
-    local raw = _ehHttpGet(_EH_KEY_CFG.RELEASE_API)
+    local raw = _EH_SYS.httpGet(_EH_SYS.CFG.RELEASE_API)
     if not raw then
         if not silent then notify("Cloud Maps", "Gagal mengambil daftar map dari GitHub Releases.", "x-circle") end
         return
@@ -6961,7 +6969,7 @@ TabCloud:Button({
             return
         end
         notify("Mengunduh...", entry.name, "download")
-        local raw = _ehHttpGet(entry.url)
+        local raw = _EH_SYS.httpGet(entry.url)
         if not raw then
             notify("Gagal Unduh", "Tidak dapat mengunduh file JSON dari GitHub.", "x-circle")
             return
@@ -7012,6 +7020,7 @@ task.spawn(function()
         refreshCloudMapsList(true)
     end
 end)
+end
 
 -- ==========================================
 -- 16. KEYBINDS (F PLAY/PAUSE • G RECORD • R ROLLBACK • H RESUME) & CLEANUP
