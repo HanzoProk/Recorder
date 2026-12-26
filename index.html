@@ -70,7 +70,7 @@
     .modal p.sub { font-size: 0.85rem; color: #94a3b8; margin-bottom: 16px; }
 
     .tabs { display: flex; gap: 6px; background: #0f131d; padding: 4px; border-radius: 8px; margin-bottom: 16px; }
-    .tab-btn { flex: 1; padding: 8px; border: none; border-radius: 6px; background: none; color: #94a3b8; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .tab-btn { flex: 1; padding: 8px 6px; border: none; border-radius: 6px; background: none; color: #94a3b8; font-weight: 700; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
     .tab-btn.active { background: #1e293b; color: #38bdf8; }
 
     .field { margin-bottom: 10px; }
@@ -79,7 +79,7 @@
       width: 100%; padding: 9px 12px; border-radius: 8px;
       border: 1px solid #2d3748; background: #0f131d; color: #fff; outline: none; font-size: 0.86rem;
     }
-    .field textarea { min-height: 95px; resize: vertical; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.78rem; line-height: 1.4; }
+    .field textarea { min-height: 85px; resize: vertical; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.78rem; line-height: 1.4; }
     .btn-primary {
       width: 100%; padding: 10px; border: none; border-radius: 8px;
       background: #0284c7; color: #fff; font-weight: 700; font-size: 0.9rem; cursor: pointer; margin-top: 4px;
@@ -108,7 +108,7 @@
       background: #0f131d; border: 1px solid #263145; border-radius: 10px;
       padding: 12px; margin-bottom: 12px;
     }
-    .bulk-title { font-size: 0.85rem; font-weight: 800; color: #38bdf8; margin-bottom: 4px; }
+    .bulk-title { font-size: 0.85rem; font-weight: 800; color: #38bdf8; margin-bottom: 6px; }
     .bulk-hint { font-size: 0.75rem; color: #94a3b8; margin-bottom: 10px; line-height: 1.4; }
 
     .badge-role { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
@@ -167,7 +167,8 @@
     .feat-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
     .feat-card p { font-size: 0.86rem; color: #94a3b8; line-height: 1.45; }
 
-    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; max-width: 780px; margin: 0 auto; }
+    /* Pricing */
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; max-width: 960px; margin: 0 auto; }
     .price-card { background: #131824; border: 1px solid #263145; border-radius: 16px; padding: 26px 22px; display: flex; flex-direction: column; }
     .price-card.vip { border-color: #38bdf8; background: linear-gradient(180deg, #162033 0%, #131824 100%); position: relative; }
     .vip-tag { position: absolute; top: -11px; right: 18px; background: #38bdf8; color: #0a0c12; font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 99px; }
@@ -176,8 +177,15 @@
     .price-val span { font-size: 0.85rem; color: #94a3b8; font-weight: 600; }
     .price-list { list-style: none; margin-bottom: 22px; flex: 1; display: flex; flex-direction: column; gap: 9px; font-size: 0.88rem; color: #cbd5e1; }
     .price-list li::before { content: "✓ "; color: #10b981; font-weight: 800; }
-    .btn-price { display: block; text-align: center; padding: 11px; border-radius: 8px; font-weight: 700; text-decoration: none; font-size: 0.9rem; background: #1e293b; color: #f8fafc; }
-    .price-card.vip .btn-price { background: #38bdf8; color: #0a0c12; }
+
+    .order-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-price {
+      flex: 1; min-width: 110px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-align: center; padding: 11px 12px; border-radius: 8px; font-weight: 700; text-decoration: none; font-size: 0.85rem;
+      background: #1e293b; color: #f8fafc;
+    }
+    .btn-price.wa { background: #16a34a; color: #fff; }
+    .btn-price.dc { background: #5865F2; color: #fff; }
 
     footer { text-align: center; padding: 28px 16px; color: #64748b; font-size: 0.82rem; border-top: 1px solid #151b28; }
   </style>
@@ -240,15 +248,16 @@
     </div>
   </div>
 
-  <!-- Admin Modal -->
+  <!-- Admin Modal (3 Tab: Member, Map, Harga & Kontak) -->
   <div class="modal-overlay" id="adminModal">
     <div class="modal" style="max-width:560px;">
       <button class="modal-close" id="closeAdminModal">&times;</button>
       <h2>🛠️ Panel Admin</h2>
-      <p class="sub">Kelola member dan sinkronisasi map dari GitHub Releases.</p>
+      <p class="sub">Kelola member, sinkron map, harga paket, serta link WA & Discord.</p>
       <div class="tabs">
         <button class="tab-btn active" id="adminTabMembers">👥 Member</button>
-        <button class="tab-btn" id="adminTabMaps">🗺️ Kelola Map</button>
+        <button class="tab-btn" id="adminTabMaps">🗺️ Map</button>
+        <button class="tab-btn" id="adminTabPricing">💎 Harga & Kontak</button>
       </div>
 
       <!-- Tab Member -->
@@ -256,14 +265,11 @@
         <div id="memberList" style="max-height:360px;overflow-y:auto;"></div>
       </div>
 
-      <!-- Tab Kelola Map -->
+      <!-- Tab Map -->
       <div id="adminMapsView" style="display:none;">
-        <!-- Sinkron Otomatis dari GitHub Releases -->
         <div class="bulk-box" style="border-color:#0284c7;">
           <div class="bulk-title">🔄 Sinkron Otomatis GitHub Releases</div>
-          <div class="bulk-hint">
-            Tarik semua file <b>.json</b> langsung dari release <b>maps-v1</b> tanpa copy-paste. Place ID & nama map otomatis terisi!
-          </div>
+          <div class="bulk-hint">Tarik semua file <b>.json</b> langsung dari release <b>maps-v1</b> tanpa copy-paste.</div>
           <div style="display:flex;gap:8px;align-items:center;">
             <select id="syncTierIn" style="width:110px;padding:10px;border-radius:8px;border:1px solid #2d3748;background:#0f131d;color:#fff;font-size:0.84rem;">
               <option value="free">FREE</option>
@@ -273,12 +279,9 @@
           </div>
         </div>
 
-        <!-- Import Massal Manual -->
         <details style="margin-bottom:10px;">
           <summary style="cursor:pointer;font-size:0.84rem;font-weight:700;color:#10b981;margin-bottom:8px;">⚡ Import Massal Manual (Paste Link/Nama File)</summary>
-          <div class="field">
-            <textarea id="bulkInput" placeholder="Tempel banyak link atau nama file .json (1 baris = 1 map)"></textarea>
-          </div>
+          <div class="field"><textarea id="bulkInput" placeholder="Tempel banyak link atau nama file .json (1 baris = 1 map)"></textarea></div>
           <div style="display:flex;gap:8px;align-items:center;">
             <select id="bulkTierIn" style="width:110px;padding:9px;border-radius:8px;border:1px solid #2d3748;background:#0f131d;color:#fff;font-size:0.84rem;">
               <option value="free">FREE</option>
@@ -288,7 +291,6 @@
           </div>
         </details>
 
-        <!-- Tambah Satuan -->
         <details style="margin-bottom:10px;">
           <summary style="cursor:pointer;font-size:0.84rem;font-weight:700;color:#38bdf8;margin-bottom:8px;">+ Tambah Map Satuan (Manual)</summary>
           <div class="field"><label>Nama Map</label><input id="mapNameIn" placeholder="[CHRISTMAS]_VERON_OBSTACLE" /></div>
@@ -296,10 +298,7 @@
           <div style="display:flex;gap:10px;">
             <div class="field" style="flex:1;"><label>Roblox Place ID</label><input id="mapPlaceIn" type="number" placeholder="116241612761372" /></div>
             <div class="field" style="width:110px;"><label>Akses</label>
-              <select id="mapTierIn">
-                <option value="free">FREE</option>
-                <option value="vip">VIP</option>
-              </select>
+              <select id="mapTierIn"><option value="free">FREE</option><option value="vip">VIP</option></select>
             </div>
           </div>
           <button class="btn-primary" id="addMapBtn">+ Simpan Map ke Web</button>
@@ -309,6 +308,39 @@
         <div class="auth-msg" id="mapAdminMsg"></div>
         <hr style="border:none;border-top:1px solid #1e293b;margin:14px 0;" />
         <div id="adminMapList" style="max-height:240px;overflow-y:auto;"></div>
+      </div>
+
+      <!-- Tab Harga & Kontak (WA + Discord) -->
+      <div id="adminPricingView" style="display:none;">
+        <!-- Link WA & Discord -->
+        <div class="bulk-box">
+          <div class="bulk-title">🔗 Link Order (WhatsApp & Discord)</div>
+          <div class="field"><label>Link WhatsApp</label><input id="waUrlIn" placeholder="https://wa.me/6281234567890?text=Halo%20Admin" /></div>
+          <div class="field"><label>Link Discord</label><input id="dcUrlIn" placeholder="https://discord.gg/xxxx" /></div>
+          <button class="btn-primary" id="saveContactBtn">Simpan Link Kontak</button>
+        </div>
+
+        <!-- Tambah / Edit Paket Harga -->
+        <div class="bulk-box">
+          <div class="bulk-title" id="planFormTitle">+ Tambah Paket Harga Baru</div>
+          <input type="hidden" id="editPlanId" />
+          <div class="field"><label>Nama Paket</label><input id="planNameIn" placeholder="VIP / Request Map" /></div>
+          <div style="display:flex;gap:8px;">
+            <div class="field" style="flex:1;"><label>Harga</label><input id="planPriceIn" placeholder="Rp 15.000" /></div>
+            <div class="field" style="flex:1;"><label>Keterangan Durasi</label><input id="planPeriodIn" placeholder="/ mulai atau / bulan" /></div>
+          </div>
+          <div class="field"><label>Fitur (1 baris = 1 poin)</label><textarea id="planFeaturesIn" placeholder="Akses semua map VIP&#10;Bisa request rekam map baru&#10;Support Discord/WA"></textarea></div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:0.82rem;">
+            <input type="checkbox" id="planPopularIn" />
+            <label for="planPopularIn" style="margin:0;cursor:pointer;">Tandai sebagai <b>POPULER (VIP Style)</b></label>
+          </div>
+          <button class="btn-bulk" id="savePlanBtn">+ Simpan Paket</button>
+          <button class="btn-secondary" id="cancelEditPlanBtn" style="display:none;">Batal Edit</button>
+        </div>
+
+        <div class="auth-msg" id="pricingAdminMsg"></div>
+        <hr style="border:none;border-top:1px solid #1e293b;margin:12px 0;" />
+        <div id="adminPlanList" style="max-height:220px;overflow-y:auto;"></div>
       </div>
     </div>
   </div>
@@ -352,35 +384,11 @@
       </div>
     </section>
 
-    <!-- HARGA -->
+    <!-- HARGA (Dinamis dari Firestore + Tombol WA & Discord) -->
     <section id="harga">
       <h2 class="section-title">💎 Harga & Paket</h2>
-      <p class="section-sub">Pilih paket akses sesuai kebutuhanmu.</p>
-      <div class="pricing-grid">
-        <div class="price-card">
-          <div class="price-name">Free Access</div>
-          <div class="price-val">Rp 0 <span>/ selamanya</span></div>
-          <ul class="price-list">
-            <li>Akses script Recorder lengkap</li>
-            <li>Simpan & Load route lokal</li>
-            <li>Download Cloud Maps publik</li>
-            <li>Update fitur standar</li>
-          </ul>
-          <a href="#beranda" class="btn-price">Pakai Sekarang</a>
-        </div>
-        <div class="price-card vip">
-          <div class="vip-tag">POPULER</div>
-          <div class="price-name">VIP / Request Map</div>
-          <div class="price-val">Rp 15.000 <span>/ mulai</span></div>
-          <ul class="price-list">
-            <li>Akses semua map VIP & eksklusif</li>
-            <li>Bisa request rekam map baru</li>
-            <li>Prioritas update kalau map berubah</li>
-            <li>Support langsung lewat Discord/WA</li>
-          </ul>
-          <a id="orderBtn" href="#" target="_blank" rel="noopener" class="btn-price">Order Sekarang</a>
-        </div>
-      </div>
+      <p class="section-sub">Pilih paket akses dan order langsung lewat WhatsApp atau Discord.</p>
+      <div class="pricing-grid" id="pricingGrid"></div>
     </section>
   </main>
 
@@ -397,16 +405,9 @@
       collection, getDocs
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // ============================================================
-    // PENGATURAN MUDAH
-    // ============================================================
     const ADMIN_EMAIL = "gamerswact12@gmail.com";
     const RELEASE_API = "https://api.github.com/repos/HanzoProk/Recorder/releases/tags/maps-v1";
     const RELEASE_BASE = "https://github.com/HanzoProk/Recorder/releases/download/maps-v1/";
-    const ORDER_URL = "https://wa.me/6281234567890?text=Halo%20Admin,%20saya%20mau%20order%20VIP%20ELANG%20HUB";
-    // ============================================================
-
-    document.getElementById('orderBtn').href = ORDER_URL;
 
     const firebaseConfig = {
       apiKey: "AIzaSyBEsLuk1F-NnAXnRDhO_kTkqlbnOQanJ5w",
@@ -423,6 +424,18 @@
 
     let currentRole = "guest";
     let allMaps = [];
+    let contactLinks = { wa: "", dc: "" };
+
+    const DEFAULT_PLANS = [
+      {
+        name: "Free Access", price: "Rp 0", period: "/ selamanya", popular: false,
+        features: ["Akses script Recorder lengkap", "Simpan & Load route lokal", "Download Cloud Maps publik", "Update fitur standar"]
+      },
+      {
+        name: "VIP / Request Map", price: "Rp 15.000", period: "/ mulai", popular: true,
+        features: ["Akses semua map VIP & eksklusif", "Bisa request rekam map baru", "Prioritas update kalau map berubah", "Support langsung lewat Discord/WA"]
+      }
+    ];
 
     function parseReleaseLine(raw) {
       const clean = raw.trim();
@@ -431,13 +444,10 @@
       const fileUrl = isUrl ? clean : (RELEASE_BASE + encodeURIComponent(clean));
       let fileName = isUrl ? decodeURIComponent(clean.split('/').pop().split('?')[0]) : clean;
       fileName = fileName.replace(/\.json$/i, '');
-
       const idMatch = fileName.match(/^(\d{6,})/);
       const placeId = idMatch ? Number(idMatch[1]) : null;
-
       let niceName = fileName.replace(/^\d+__\d+_-?_?/, '').replace(/^[-_\s]+/, '').replace(/_/g, ' ').trim();
       if (!niceName) niceName = fileName;
-
       return { name: niceName, file: fileUrl, placeId };
     }
 
@@ -508,7 +518,6 @@
 
       authFormView.style.display = 'none'; accountView.style.display = 'block';
       document.getElementById('accEmail').innerText = user.email;
-
       const isAdmin = user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
       currentRole = isAdmin ? 'admin' : 'free';
       if (!isAdmin) {
@@ -517,7 +526,6 @@
           if (snap.exists()) currentRole = snap.data().role || 'free';
         } catch (_) {}
       }
-
       accRoleBadge.innerText = currentRole.toUpperCase();
       accRoleBadge.className = `badge-role ${currentRole}`;
       navAuthBtn.innerText = isAdmin ? 'Admin' : (currentRole === 'vip' ? 'VIP' : 'Akun');
@@ -527,7 +535,7 @@
       renderMaps(allMaps);
     });
 
-    // Render Maps
+    // Maps
     const grid = document.getElementById('grid');
     const search = document.getElementById('search');
     const totalMaps = document.getElementById('totalMaps');
@@ -568,32 +576,73 @@
           const json = await res.json();
           allMaps = json.map(m => ({ ...m, tier: m.tier || 'free' }));
         }
-      } catch (_) {
-        const res = await fetch('index.json?t=' + Date.now()).catch(() => null);
-        if (res) allMaps = await res.json();
-      }
+      } catch (_) {}
       totalMaps.innerText = allMaps.length;
       renderMaps(allMaps);
     }
     loadMaps();
     search.addEventListener('input', () => renderMaps(allMaps));
 
-    // Panel Admin Tabs
+    // Pricing & Kontak (WA + Discord)
+    async function loadPricing() {
+      try {
+        const cSnap = await getDoc(doc(db, 'settings', 'contact'));
+        if (cSnap.exists()) contactLinks = cSnap.data();
+      } catch (_) {}
+
+      let plans = [];
+      try {
+        const pSnap = await getDocs(collection(db, 'plans'));
+        if (!pSnap.empty) plans = pSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      } catch (_) {}
+      if (plans.length === 0) plans = DEFAULT_PLANS;
+
+      const pg = document.getElementById('pricingGrid');
+      pg.innerHTML = plans.map(p => {
+        const feats = Array.isArray(p.features) ? p.features : [];
+        const isFree = (p.price || '').replace(/\D/g, '') === '0';
+        let btns = '';
+        if (isFree) {
+          btns = `<a href="#beranda" class="btn-price">Pakai Sekarang</a>`;
+        } else {
+          const waBtn = contactLinks.wa
+            ? `<a href="${contactLinks.wa}" target="_blank" rel="noopener" class="btn-price wa">WhatsApp</a>`
+            : `<a href="#" onclick="alert('Atur link WhatsApp di Panel Admin → Harga & Kontak');return false;" class="btn-price wa">WhatsApp</a>`;
+          const dcBtn = contactLinks.dc
+            ? `<a href="${contactLinks.dc}" target="_blank" rel="noopener" class="btn-price dc">Discord</a>`
+            : `<a href="#" onclick="alert('Atur link Discord di Panel Admin → Harga & Kontak');return false;" class="btn-price dc">Discord</a>`;
+          btns = waBtn + dcBtn;
+        }
+        return `
+          <div class="price-card ${p.popular ? 'vip' : ''}">
+            ${p.popular ? '<div class="vip-tag">POPULER</div>' : ''}
+            <div class="price-name">${p.name}</div>
+            <div class="price-val">${p.price} <span>${p.period || ''}</span></div>
+            <ul class="price-list">${feats.map(f => `<li>${f}</li>`).join('')}</ul>
+            <div class="order-btns">${btns}</div>
+          </div>`;
+      }).join('');
+    }
+    loadPricing();
+
+    // Admin Tabs
     const adminTabMembers = document.getElementById('adminTabMembers');
     const adminTabMaps = document.getElementById('adminTabMaps');
+    const adminTabPricing = document.getElementById('adminTabPricing');
     const adminMembersView = document.getElementById('adminMembersView');
     const adminMapsView = document.getElementById('adminMapsView');
+    const adminPricingView = document.getElementById('adminPricingView');
 
-    adminTabMembers.addEventListener('click', () => {
-      adminTabMembers.classList.add('active'); adminTabMaps.classList.remove('active');
-      adminMembersView.style.display = 'block'; adminMapsView.style.display = 'none';
-      loadAdminMembers();
-    });
-    adminTabMaps.addEventListener('click', () => {
-      adminTabMaps.classList.add('active'); adminTabMembers.classList.remove('active');
-      adminMapsView.style.display = 'block'; adminMembersView.style.display = 'none';
-      loadAdminMaps();
-    });
+    function switchAdminTab(tab) {
+      [adminTabMembers, adminTabMaps, adminTabPricing].forEach(b => b.classList.remove('active'));
+      [adminMembersView, adminMapsView, adminPricingView].forEach(v => v.style.display = 'none');
+      if (tab === 'members') { adminTabMembers.classList.add('active'); adminMembersView.style.display = 'block'; loadAdminMembers(); }
+      if (tab === 'maps') { adminTabMaps.classList.add('active'); adminMapsView.style.display = 'block'; loadAdminMaps(); }
+      if (tab === 'pricing') { adminTabPricing.classList.add('active'); adminPricingView.style.display = 'block'; loadAdminPricing(); }
+    }
+    adminTabMembers.addEventListener('click', () => switchAdminTab('members'));
+    adminTabMaps.addEventListener('click', () => switchAdminTab('maps'));
+    adminTabPricing.addEventListener('click', () => switchAdminTab('pricing'));
 
     async function loadAdminMembers() {
       const el = document.getElementById('memberList');
@@ -606,10 +655,7 @@
           const role = data.role || 'free';
           const row = document.createElement('div');
           row.className = 'row-item';
-          row.innerHTML = `
-            <span class="row-text">${data.email}</span>
-            <span class="badge-role ${role}">${role.toUpperCase()}</span>
-            <button class="btn-mini ${role === 'vip' ? 'free' : 'vip'}">${role === 'vip' ? 'Turun Free' : 'Jadikan VIP'}</button>`;
+          row.innerHTML = `<span class="row-text">${data.email}</span><span class="badge-role ${role}">${role.toUpperCase()}</span><button class="btn-mini ${role === 'vip' ? 'free' : 'vip'}">${role === 'vip' ? 'Turun Free' : 'Jadikan VIP'}</button>`;
           row.querySelector('button').addEventListener('click', async () => {
             await updateDoc(doc(db, 'users', d.id), { role: role === 'vip' ? 'free' : 'vip' });
             loadAdminMembers();
@@ -630,10 +676,7 @@
           const tier = m.tier || 'free';
           const row = document.createElement('div');
           row.className = 'row-item';
-          row.innerHTML = `
-            <span class="row-text">${m.name}</span>
-            <button class="btn-mini ${tier === 'vip' ? 'vip' : 'free'}">${tier.toUpperCase()}</button>
-            <button class="btn-mini del">Hapus</button>`;
+          row.innerHTML = `<span class="row-text">${m.name}</span><button class="btn-mini ${tier === 'vip' ? 'vip' : 'free'}">${tier.toUpperCase()}</button><button class="btn-mini del">Hapus</button>`;
           const [tierBtn, delBtn] = row.querySelectorAll('button');
           tierBtn.addEventListener('click', async () => {
             await updateDoc(doc(db, 'maps', d.id), { tier: tier === 'vip' ? 'free' : 'vip' });
@@ -648,51 +691,110 @@
       } catch (e) { el.innerHTML = `<p style="color:#f87171;font-size:0.82rem;">Gagal: ${e.message}</p>`; }
     }
 
-    // Sinkron Otomatis dari GitHub Releases (1 klik)
+    // Admin Harga & Kontak
+    async function loadAdminPricing() {
+      document.getElementById('waUrlIn').value = contactLinks.wa || '';
+      document.getElementById('dcUrlIn').value = contactLinks.dc || '';
+      const el = document.getElementById('adminPlanList');
+      el.innerHTML = '<p style="color:#94a3b8;font-size:0.82rem;text-align:center;">Memuat paket...</p>';
+      try {
+        const snap = await getDocs(collection(db, 'plans'));
+        el.innerHTML = snap.empty ? '<p style="color:#94a3b8;font-size:0.82rem;text-align:center;">Belum ada paket di database (masih pakai default). Tambahkan paket baru di atas.</p>' : '';
+        snap.forEach(d => {
+          const p = d.data();
+          const row = document.createElement('div');
+          row.className = 'row-item';
+          row.innerHTML = `<span class="row-text"><b>${p.name}</b> — ${p.price}</span><button class="btn-mini vip">Edit</button><button class="btn-mini del">Hapus</button>`;
+          const [editBtn, delBtn] = row.querySelectorAll('button');
+          editBtn.addEventListener('click', () => {
+            document.getElementById('editPlanId').value = d.id;
+            document.getElementById('planNameIn').value = p.name || '';
+            document.getElementById('planPriceIn').value = p.price || '';
+            document.getElementById('planPeriodIn').value = p.period || '';
+            document.getElementById('planFeaturesIn').value = (p.features || []).join('\n');
+            document.getElementById('planPopularIn').checked = !!p.popular;
+            document.getElementById('planFormTitle').innerText = '✏️ Edit Paket Harga';
+            document.getElementById('cancelEditPlanBtn').style.display = 'block';
+          });
+          delBtn.addEventListener('click', async () => {
+            await deleteDoc(doc(db, 'plans', d.id));
+            loadAdminPricing(); loadPricing();
+          });
+          el.appendChild(row);
+        });
+      } catch (e) { el.innerHTML = `<p style="color:#f87171;font-size:0.82rem;">Gagal: ${e.message}</p>`; }
+    }
+
+    document.getElementById('saveContactBtn').addEventListener('click', async () => {
+      const wa = document.getElementById('waUrlIn').value.trim();
+      const dc = document.getElementById('dcUrlIn').value.trim();
+      const msg = document.getElementById('pricingAdminMsg');
+      try {
+        await setDoc(doc(db, 'settings', 'contact'), { wa, dc });
+        contactLinks = { wa, dc };
+        msg.className = 'auth-msg ok'; msg.innerText = 'Link WhatsApp & Discord tersimpan!';
+        loadPricing();
+      } catch (e) { msg.className = 'auth-msg'; msg.innerText = 'Gagal: ' + e.message; }
+    });
+
+    function resetPlanForm() {
+      document.getElementById('editPlanId').value = '';
+      document.getElementById('planNameIn').value = '';
+      document.getElementById('planPriceIn').value = '';
+      document.getElementById('planPeriodIn').value = '';
+      document.getElementById('planFeaturesIn').value = '';
+      document.getElementById('planPopularIn').checked = false;
+      document.getElementById('planFormTitle').innerText = '+ Tambah Paket Harga Baru';
+      document.getElementById('cancelEditPlanBtn').style.display = 'none';
+    }
+    document.getElementById('cancelEditPlanBtn').addEventListener('click', resetPlanForm);
+
+    document.getElementById('savePlanBtn').addEventListener('click', async () => {
+      const id = document.getElementById('editPlanId').value;
+      const name = document.getElementById('planNameIn').value.trim();
+      const price = document.getElementById('planPriceIn').value.trim();
+      const period = document.getElementById('planPeriodIn').value.trim();
+      const features = document.getElementById('planFeaturesIn').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const popular = document.getElementById('planPopularIn').checked;
+      const msg = document.getElementById('pricingAdminMsg');
+      if (!name || !price) { msg.className = 'auth-msg'; msg.innerText = 'Nama paket & harga wajib diisi.'; return; }
+      try {
+        if (id) {
+          await updateDoc(doc(db, 'plans', id), { name, price, period, features, popular });
+          msg.className = 'auth-msg ok'; msg.innerText = 'Paket berhasil diperbarui!';
+        } else {
+          await addDoc(collection(db, 'plans'), { name, price, period, features, popular, createdAt: Date.now() });
+          msg.className = 'auth-msg ok'; msg.innerText = 'Paket baru ditambahkan!';
+        }
+        resetPlanForm(); loadAdminPricing(); loadPricing();
+      } catch (e) { msg.className = 'auth-msg'; msg.innerText = 'Gagal: ' + e.message; }
+    });
+
+    // Sinkron Releases
     document.getElementById('syncReleaseBtn').addEventListener('click', async () => {
       const btn = document.getElementById('syncReleaseBtn');
       const tier = document.getElementById('syncTierIn').value;
       const msg = document.getElementById('mapAdminMsg');
-      btn.disabled = true;
-      btn.innerText = '⏳ Menyinkronkan...';
-      msg.className = 'auth-msg ok';
-      msg.innerText = 'Mengambil daftar file dari GitHub Releases...';
-
+      btn.disabled = true; btn.innerText = '⏳ Menyinkronkan...';
       try {
         const res = await fetch(RELEASE_API);
-        if (!res.ok) throw new Error('Release maps-v1 tidak ditemukan atau belum di-publish.');
+        if (!res.ok) throw new Error('Release maps-v1 tidak ditemukan.');
         const data = await res.json();
         const assets = (data.assets || []).filter(a => /\.json$/i.test(a.name));
-
-        if (assets.length === 0) {
-          msg.className = 'auth-msg';
-          msg.innerText = 'Tidak ada file .json di release maps-v1.';
-          return;
-        }
-
         const existingSnap = await getDocs(collection(db, 'maps'));
         const existingFiles = new Set(existingSnap.docs.map(d => (d.data().file || '').toLowerCase()));
-
         let added = 0, skipped = 0;
         for (const asset of assets) {
           const parsed = parseReleaseLine(asset.browser_download_url);
           if (!parsed) continue;
           if (existingFiles.has(parsed.file.toLowerCase())) { skipped++; continue; }
           await addDoc(collection(db, 'maps'), { ...parsed, tier, createdAt: Date.now() });
-          existingFiles.add(parsed.file.toLowerCase());
-          added++;
+          existingFiles.add(parsed.file.toLowerCase()); added++;
         }
-
-        msg.className = 'auth-msg ok';
-        msg.innerText = `Sinkron selesai! ${added} map baru ditambah${skipped ? `, ${skipped} sudah ada` : ''}.`;
+        msg.className = 'auth-msg ok'; msg.innerText = `Sinkron selesai! ${added} map ditambah${skipped ? `, ${skipped} sudah ada` : ''}.`;
         loadAdminMaps(); loadMaps();
-      } catch (e) {
-        msg.className = 'auth-msg';
-        msg.innerText = 'Gagal sinkron: ' + e.message;
-      } finally {
-        btn.disabled = false;
-        btn.innerText = '🔄 Sinkron Semua Map';
-      }
+      } catch (e) { msg.className = 'auth-msg'; msg.innerText = 'Gagal sinkron: ' + e.message; }
+      finally { btn.disabled = false; btn.innerText = '🔄 Sinkron Semua Map'; }
     });
 
     // Import Massal Manual
@@ -701,42 +803,25 @@
       const tier = document.getElementById('bulkTierIn').value;
       const msg = document.getElementById('mapAdminMsg');
       const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-
-      if (lines.length === 0) {
-        msg.className = 'auth-msg'; msg.innerText = 'Tempel minimal 1 link atau nama file JSON.';
-        return;
-      }
-
-      const btn = document.getElementById('bulkImportBtn');
-      btn.disabled = true;
-      msg.className = 'auth-msg ok'; msg.innerText = 'Memproses import...';
-
+      if (!lines.length) { msg.className = 'auth-msg'; msg.innerText = 'Tempel minimal 1 baris.'; return; }
       try {
         const existingSnap = await getDocs(collection(db, 'maps'));
         const existingFiles = new Set(existingSnap.docs.map(d => (d.data().file || '').toLowerCase()));
-
         let added = 0, skipped = 0;
         for (const line of lines) {
           const parsed = parseReleaseLine(line);
           if (!parsed) continue;
           if (existingFiles.has(parsed.file.toLowerCase())) { skipped++; continue; }
           await addDoc(collection(db, 'maps'), { ...parsed, tier, createdAt: Date.now() });
-          existingFiles.add(parsed.file.toLowerCase());
-          added++;
+          existingFiles.add(parsed.file.toLowerCase()); added++;
         }
-
         document.getElementById('bulkInput').value = '';
-        msg.className = 'auth-msg ok';
-        msg.innerText = `Selesai! ${added} map ditambah${skipped ? `, ${skipped} duplikat dilewati` : ''}.`;
+        msg.className = 'auth-msg ok'; msg.innerText = `Selesai! ${added} map ditambah${skipped ? `, ${skipped} duplikat dilewati` : ''}.`;
         loadAdminMaps(); loadMaps();
-      } catch (e) {
-        msg.className = 'auth-msg'; msg.innerText = 'Gagal import massal: ' + e.message;
-      } finally {
-        btn.disabled = false;
-      }
+      } catch (e) { msg.className = 'auth-msg'; msg.innerText = 'Gagal: ' + e.message; }
     });
 
-    // Tambah Satuan
+    // Tambah Map Satuan
     document.getElementById('addMapBtn').addEventListener('click', async () => {
       const name = document.getElementById('mapNameIn').value.trim();
       const file = document.getElementById('mapFileIn').value.trim();
@@ -746,9 +831,7 @@
       if (!name || !file) { msg.className = 'auth-msg'; msg.innerText = 'Nama dan File JSON wajib diisi.'; return; }
       try {
         await addDoc(collection(db, 'maps'), { name, file, placeId, tier, createdAt: Date.now() });
-        document.getElementById('mapNameIn').value = '';
-        document.getElementById('mapFileIn').value = '';
-        document.getElementById('mapPlaceIn').value = '';
+        document.getElementById('mapNameIn').value = ''; document.getElementById('mapFileIn').value = ''; document.getElementById('mapPlaceIn').value = '';
         msg.className = 'auth-msg ok'; msg.innerText = 'Map berhasil ditambahkan!';
         loadAdminMaps(); loadMaps();
       } catch (e) { msg.className = 'auth-msg'; msg.innerText = e.message; }
@@ -769,7 +852,7 @@
 
     const openAdminPanel = () => {
       toggleDrawer(false); authModal.classList.remove('open'); adminModal.classList.add('open');
-      adminTabMembers.click();
+      switchAdminTab('members');
     };
     document.getElementById('drawerAdminBtn').addEventListener('click', openAdminPanel);
     document.getElementById('openAdminFromAcc').addEventListener('click', openAdminPanel);
