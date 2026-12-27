@@ -1672,5 +1672,87 @@
       });
     });
   </script>
+  <!-- Tempel seluruh isi file ini TEPAT SEBELUM </body> di index.html -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+body{background:#0b1220}
+body *:not(.script-code):not(#accActiveKeyText):not(code):not(textarea){font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+body .brand,body h1,body h2,body .price-val,body .stat-val{font-family:'Chakra Petch',sans-serif}
+.navbar{padding:14px max(20px,calc((100vw - 1200px)/2));background:rgba(11,18,32,.9)}
+.brand,.drawer-title{color:#f5b82e}
+.top-links{display:none;gap:26px}.top-links a{color:#b8c4d9;text-decoration:none;font-weight:600;font-size:.9rem}.top-links a:hover{color:#f5b82e}
+.container{max-width:1200px}
+section{padding:72px 0}
+.hero{text-align:left;padding:72px 0}
+.hero h1{font-size:clamp(2.4rem,7vw,4.6rem);line-height:1.05;background:none;-webkit-text-fill-color:#f4f7fb;max-width:11ch}
+.hero p{margin:0 0 28px;font-size:1.05rem}
+.hero .badge{display:none}
+.loader-stage{margin:0 0 22px}.loader-3d,.loader-3d:hover{transform:none}
+.hero-actions,.stats-row{justify-content:flex-start}
+.stat-item{background:none;border:0;border-left:3px solid #f5b82e;border-radius:0}
+.hero-btn.vip-cta{background:#f5b82e;color:#171103}
+.section-title,.section-sub{text-align:left}
+.search-box{margin:0 0 12px}
+.chips{display:flex;gap:8px;margin-bottom:22px}
+.chips button{padding:8px 18px;border-radius:99px;border:1px solid #2c3a55;background:none;color:#b8c4d9;font-weight:600;cursor:pointer}
+.chips button.on{background:#f5b82e;border-color:#f5b82e;color:#171103}
+.grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card img{height:auto;aspect-ratio:16/10}
+.google-btn{width:100%;margin-top:10px;padding:11px;border-radius:8px;border:0;background:#fff;color:#1f2937;font-weight:800;cursor:pointer}
+:focus-visible{outline:2px solid #f5b82e;outline-offset:2px}
+@media(min-width:900px){
+ .top-links{display:flex}
+ .features-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:580px){
+ section,.hero{padding:44px 0}
+ .grid{grid-template-columns:1fr 1fr;gap:10px}
+ .card-body{padding:10px}.card-title{font-size:.8rem}
+}
+</style>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+// Menu atas untuk layar lebar
+document.querySelector('.brand').insertAdjacentHTML('afterend',
+  '<nav class="top-links"><a href="#maps">Map</a><a href="#fitur">Fitur</a><a href="#harga">Harga</a></nav>');
+
+// Login Google
+const msg = document.getElementById('authMsg');
+const g = document.createElement('button');
+g.className = 'google-btn';
+g.textContent = 'Masuk dengan Google';
+msg.before(g);
+g.onclick = async () => {
+  g.disabled = true; msg.textContent = '';
+  try {
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    await signInWithPopup(getAuth(getApp()), provider);
+  } catch (e) {
+    msg.textContent = e.code === 'auth/unauthorized-domain'
+      ? 'Domain web belum diizinkan di Firebase.'
+      : 'Login Google gagal: ' + e.code;
+  } finally { g.disabled = false; }
+};
+
+// Filter map: Semua / Gratis / VIP
+const grid = document.getElementById('grid');
+const chips = document.createElement('div');
+chips.className = 'chips';
+chips.innerHTML = '<button class="on" data-t="">Semua</button><button data-t="free">Gratis</button><button data-t="vip">VIP</button>';
+grid.before(chips);
+let tier = '';
+const apply = () => grid.querySelectorAll('.card').forEach(c =>
+  c.style.display = !tier || c.querySelector('.card-tier.' + tier) ? '' : 'none');
+chips.onclick = e => {
+  if (!e.target.dataset || e.target.tagName !== 'BUTTON') return;
+  tier = e.target.dataset.t;
+  chips.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target));
+  apply();
+};
+new MutationObserver(apply).observe(grid, { childList: true });
+</script>
 </body>
 </html>
